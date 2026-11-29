@@ -245,6 +245,16 @@ function _ovmBlockHtml(p) {
             `placeholder="Przycisk: skok&#10;Obrót w lewo: kucnij&#10;Potrząśnięcie: menu"></textarea>` +
           `<div class="ovm-hint">Jedna linijka to jedna rzecz. To, co stoi przed dwukropkiem, okno pokaże w ramce klawisza.</div>`
         : "") +
+      // ŚCIĄGA RUCHU (2026-11-29): układ GIF-a i stan pliku; składanie i odświeżanie robi rf-28i.
+      (p.key === "sciaga"
+        ? `<div class="ovm-sciaga" role="group" aria-label="Układ ściągi">` +
+            `<button type="button" class="btn sm ovm-sciaga-uk" data-uklad="plansza" title="Wszystkie ruchy naraz">Plansza ruchów</button>` +
+            `<button type="button" class="btn sm ovm-sciaga-uk" data-uklad="karuzela" title="Jeden ruch na slajd, większy">Slajdy</button>` +
+            `<button type="button" class="btn sm ovm-sciaga-odswiez" title="Złóż GIF od nowa z obecnego zestawu kapsla">Odśwież</button>` +
+          `</div>` +
+          `<div class="ovm-hint ovm-sciaga-stan" aria-live="polite"></div>` +
+          `<div class="ovm-hint">Okno pokazuje gotowy obrazek, bez modelu 3D, więc nie obciąża komputera w trakcie gry. Po zmianie zestawu panel składa ściągę od nowa sam.</div>`
+        : "") +
       (subs.length
         ? `<div class="ovm-subs">` + subs.map(x =>
             `<label class="ovm-chk ovm-sub-lbl"><input type="checkbox" class="ovm-sub" ` +
@@ -979,4 +989,9 @@ function ovmEditorSync(w) {
   }
   _ovmSet("ovmLabel", c.label || "");
   _ovmSet("ovmNote", c.note || "");
+  for (const b of document.querySelectorAll(".ovm-sciaga-uk")) {
+    const on = b.dataset.uklad === (c.sciagaUklad === "karuzela" ? "karuzela" : "plansza");
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  if (typeof rfSciagaOvlStan === "function") rfSciagaOvlStan(w);
 }

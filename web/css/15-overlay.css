@@ -760,6 +760,12 @@ html.rf-ovl .ov-col .ov-pad{overflow:visible}
    w ciemnej, przeszytej ramce (czytelna nad jasną i ciemną grą), opis dziedziczy kolor i poświatę
    karty, więc działa z każdym wyglądem i każdą obwódką okna. */
 .ov-note{display:none}
+/* ŚCIĄGA RUCHU (2026-11-29): GIF z serwera, skalowany do szerokości kolumny. */
+.ov-sciaga{display:none}
+html.rf-ovl .ov-col .ov-sciaga{display:block;margin:0;padding:4px 0}
+html.rf-ovl .ov-col.ovl-no-sciaga .ov-sciaga{display:none!important}
+.ov-sciaga-img{display:block;width:100%;height:auto;border-radius:8px}
+.ov-sciaga-brak{font-size:13px;line-height:1.35;padding:8px 10px;color:inherit;opacity:.85}
 html.rf-ovl .ov-col .ov-note{display:grid;grid-template-columns:auto 1fr;gap:5px 8px;align-items:baseline;padding:8px 10px;margin:0;
   background-color:var(--ovl-sub)!important;zoom:var(--sc-note,1)}
 html.rf-ovl .ov-col .ov-note:empty,

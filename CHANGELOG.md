@@ -1,14 +1,24 @@
 # Changelog
 
-All notable changes to RibbitFlip are documented in this file.
+All notable changes to RibbitFlip are documented in this file. Po polsku: [CHANGELOG.pl.md](CHANGELOG.pl.md).
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **How to move the capsule:** every setup now comes with a cheat sheet. Before you load a setup, and in its Library entry, a 3D capsule acts out each move (lean, turn, shake or press) next to the key it triggers.
+- **Cheat sheet as a GIF:** one click turns the cheat sheet into an animated GIF for your Discord post. Pick a **board** with every move in one picture, or **slides** with one move at a time, sized to read well right in the chat. The share wizard makes it for you.
+- **Cheat sheet in the overlay:** an overlay window can keep the cheat sheet on screen while you play. It is a plain picture, so it doesn't slow the game down, and it updates by itself when you change the setup.
+
+### Changed
+- **Capsule preview:** the 3D capsule is now shown by default instead of the ball. You can still switch back in the panel and in each overlay window.
+- **Docs:** the README and the project page explain what the Triki capsule is, and the README shows the panel in a short slideshow.
+- **Sharing:** small interface improvements in the share wizard.
+
 ### Fixed
-- **Controller:** an installed ViGEmBus driver that stops responding gets its own warning with the repair steps, and **Check again** sees the repaired driver without restarting the app.
+- **Small fixes:** key names in the English panel, a clearer warning with repair steps when the gamepad driver stops responding, and the share wizard following a language switch.
 
 ## [1.0.0] - 2026-11-22
 

@@ -17414,7 +17414,7 @@ OVERLAY_WIN_DEFAULTS = {
     "outline": "dark",     # dark | light | dcol (the capsule's own colour) | none
     # WHAT DRAWS THE ORIENTATION: the gridded ball or the model of the capsule (rf-14d). Per window,
     # because an overlay runs in its own browser profile and never sees the panel's choice.
-    "ball": "kula",        # kula | kapsel
+    "ball": "kapsel",      # kapsel | kula (capsule model by default since 2026-11-29)
     "clickThrough": False,  # mouse passes straight through to the game
     # THE WINDOW'S OWN BAR — the grip you drag it by, the pin, the cog and the ✕ (see `ovlBar` in
     # rf-41-overlay.js). On by default, because a window you cannot move is a window in the wrong
@@ -17443,6 +17443,10 @@ OVERLAY_WIN_DEFAULTS = {
     # w oknie jako osobny blok („note” w `show`). Jedna linijka = jedna rzecz; „Przycisk: skok”
     # rysuje się z klawiszem w ramce. Do 600 znaków i 14 linijek, bo to ściąga, nie dokument.
     "note": "",
+    # ŚCIĄGA RUCHU W OKNIE (2026-11-29): gotowy GIF „Jak ruszać kapslem” z obecnego zestawu kapsla
+    # (blok „sciaga” w `show`). Panel składa go raz (rf-28i) i odkłada na serwer, okno pokazuje go jak
+    # zwykły obrazek, bez modelu 3D. „plansza” = wszystkie ruchy naraz, „karuzela” = jeden na slajd.
+    "sciagaUklad": "plansza",
     # What this capsule's card shows. "card" is the card itself; switching it off leaves the window
     # empty, which is why the window is the thing you close instead.
     # "pad" is the drawing of the virtual controller; off by default because it is the biggest
@@ -17471,14 +17475,15 @@ OVERLAY_WIN_DEFAULTS = {
              # Wygląd kropli (czułość, stopnie, wycinek, przygaszanie) należy do KAPSLA, nie do okna
              # (sanitize_front) — ten sam widok stoi w prawej kolumnie panelu i ma być z nią powiązany.
              "front": False,
-             "note": False},
+             "note": False,
+             "sciaga": False},
     # …and HOW BIG each of them is, on its own. The window-wide `scale` above zooms everything at
     # once, which is the wrong knob for the thing people actually want: the orientation ball big
     # enough to read at a glance and the trigger list small enough to fit under it. 40..250 %, on
     # top of the window scale, so the two compose.
     "scaleParts": {"head": 100, "pose": 100, "motion": 100, "press": 100, "pad": 100,
                    "rules": 100, "graph": 100, "midi": 100, "wheel": 100, "front": 100,
-                   "note": 100},
+                   "note": 100, "sciaga": 100},
     # Eight sliders is a lot of drawer for something you set once. This puts them away (the tick
     # that does it stays, or they could never come back).
     "hideScale": False,
@@ -17515,9 +17520,71 @@ OVERLAY_WIN_DEFAULTS = {
     # kapslem obie wartości znaczą to samo, więc wybór pokazuje się w edytorze dopiero od dwóch.
     "padScope": "all",   # all | own
 }
+# ŚCIĄGA RUCHU W NAKŁADCE (2026-11-29) — GIF „Jak ruszać kapslem” jednego kapsla w jednym układzie.
+# Składa go PANEL (rf-28i, ten sam koder co GIF na Discorda), bo do tego potrzebny jest model 3D;
+# serwer tylko przechowuje plik i podaje go oknom nakładki jako zwykły obrazek z własnego adresu
+# (CSP okna wpuszcza obrazki z 'self'). Obok GIF-a leży `.json` z kluczem treści, z której powstał:
+# panel porównuje go z bieżącym zestawem i składa nowy, gdy zestaw się zmienił.
+OVL_SCIAGA_DIR = os.path.join(SETTINGS_DIR, "OverlaySciagi")
+_OVL_SCIAGA_DEV_RE = re.compile(r"^[A-Za-z0-9_-]{1,12}$")
+OVL_SCIAGA_MAX = 1_400_000           # surowy GIF; base64 w POST-cie mieści się wtedy pod 2 MB
+
+
+def ovl_sciaga_sciezka(dev, uklad):
+    """Ścieżka GIF-a dla kapsla i układu albo None. Jedyna bramka: nazwa składa się z dwóch
+    sprawdzonych kawałków, więc z panelu nie da się wskazać innego pliku."""
+    if not isinstance(dev, str) or not _OVL_SCIAGA_DEV_RE.match(dev):
+        return None
+    if uklad not in ("plansza", "karuzela"):
+        return None
+    return os.path.join(OVL_SCIAGA_DIR, "%s-%s.gif" % (dev, uklad))
+
+
+def ovl_sciaga_info(dev, uklad):
+    p = ovl_sciaga_sciezka(dev, uklad)
+    if not p or not os.path.isfile(p):
+        return {"ok": True, "have": False}
+    meta = _read_json(p[:-4] + ".json", {}) or {}
+    try:
+        ts = int(os.path.getmtime(p) * 1000)
+        size = os.path.getsize(p)
+    except OSError:
+        ts, size = 0, 0
+    return {"ok": True, "have": True, "ts": ts, "key": str(meta.get("key") or "")[:64],
+            "w": meta.get("w"), "h": meta.get("h"), "bytes": size}
+
+
+def ovl_sciaga_zapisz(dev, uklad, data_url, key, w=None, h=None):
+    """Zapisuje GIF z adresu `data:image/gif;base64,…`. Zwraca (info, błąd)."""
+    p = ovl_sciaga_sciezka(dev, uklad)
+    if not p:
+        return None, "Zły kapsel albo układ"
+    pre = "data:image/gif;base64,"
+    if not isinstance(data_url, str) or not data_url.startswith(pre):
+        return None, "To nie jest GIF"
+    try:
+        raw = base64.b64decode(data_url[len(pre):], validate=True)
+    except Exception:
+        return None, "Uszkodzony GIF"
+    if not raw.startswith(b"GIF89a") or len(raw) > OVL_SCIAGA_MAX:
+        return None, "To nie jest GIF albo jest za duży"
+    try:
+        os.makedirs(OVL_SCIAGA_DIR, exist_ok=True)
+        tmp = p + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(raw)
+        os.replace(tmp, p)
+        _write_json_atomic(p[:-4] + ".json", {"key": str(key or "")[:64],
+                                              "w": int(w) if isinstance(w, (int, float)) else None,
+                                              "h": int(h) if isinstance(h, (int, float)) else None})
+    except OSError:
+        return None, "Nie udało się zapisać pliku w Settings"
+    return ovl_sciaga_info(dev, uklad), None
+
+
 # Bloki, które wolno przestawiać. Drobiazgi (klucze z kropką) jadą ze swoim blokiem, `bg` i `card`
 # nie są blokami, a `graph`/`cond`/`fires` należą do „wyzwalaczy".
-OVERLAY_ORDER_KEYS = ("head", "pose", "front", "note", "motion", "press", "pad", "wheel", "rules", "midi")
+OVERLAY_ORDER_KEYS = ("head", "pose", "front", "note", "sciaga", "motion", "press", "pad", "wheel", "rules", "midi")
 OVERLAY_SHOW_KEYS = tuple(OVERLAY_WIN_DEFAULTS["show"].keys())
 OVERLAY_SCALE_KEYS = tuple(OVERLAY_WIN_DEFAULTS["scaleParts"].keys())
 
@@ -17800,6 +17867,8 @@ def _sanitize_overlay_win(raw, base=None):
         nt = "" if nt is None else str(nt)
         lines = [ln.rstrip()[:80] for ln in nt.splitlines()][:14]
         cfg["note"] = "\n".join(lines).strip("\n")[:600]
+    if "sciagaUklad" in raw:
+        cfg["sciagaUklad"] = "karuzela" if raw.get("sciagaUklad") == "karuzela" else "plansza"
     if "theme" in raw:
         t = raw.get("theme")
         # Settings written before the looks were rearranged: "clear" meant dark cards over a cut-out
@@ -17815,7 +17884,7 @@ def _sanitize_overlay_win(raw, base=None):
         o = raw.get("outline")
         cfg["outline"] = o if o in ("dark", "light", "dcol", "none") else "dark"
     if "ball" in raw:
-        cfg["ball"] = "kapsel" if raw.get("ball") == "kapsel" else "kula"
+        cfg["ball"] = "kula" if raw.get("ball") == "kula" else "kapsel"
     if "pad" in raw:
         # Nie sprawdzamy tu, czy taki kontroler istnieje, i to jest celowe: rejestr padów żyje
         # w DeviceManagerze, a ta funkcja czyta też plik ustawień przy starcie, zanim on wstanie.
@@ -17873,6 +17942,7 @@ def _sanitize_overlay_win(raw, base=None):
     cfg.setdefault("hideScale", OVERLAY_WIN_DEFAULTS["hideScale"])
     cfg.setdefault("label", OVERLAY_WIN_DEFAULTS["label"])
     cfg.setdefault("note", OVERLAY_WIN_DEFAULTS["note"])
+    cfg.setdefault("sciagaUklad", OVERLAY_WIN_DEFAULTS["sciagaUklad"])
     cfg.setdefault("followCursor", OVERLAY_WIN_DEFAULTS["followCursor"])
     # Every settings file written before 2026-09-03 has no `winBar` — and its windows all had one,
     # so the missing key has to read as True rather than as "no bar". (This is exactly why the
@@ -20079,6 +20149,11 @@ def make_handler(broadcaster, device_manager, token="", mcp_ctx=None):
                     _d = self._raw_dev()
                     _w = OVERLAY.first_wid(_d) or _d if _d else None
                 self._serve_json({"ok": True, **OVERLAY.state(_w)})
+            elif path == "/overlay/sciaga":
+                # Czy jest GIF ściągi dla kapsla i układu, z jakiego klucza i z kiedy (rf-28i, rf-41).
+                self._serve_json(ovl_sciaga_info(self._raw_q("dev"), self._raw_q("uklad")))
+            elif path == "/overlay/sciaga.gif":
+                self._serve_ovl_sciaga(self._raw_q("dev"), self._raw_q("uklad"))
             elif path == "/overlay-layouts":
                 # NAZWANE UKŁADY OKIEN, z treścią. Treść, a nie same nazwy, bo „zmienione" liczy
                 # przeglądarka — porównuje odcisk okien, które stoją teraz, z odciskiem zapisanego
@@ -20430,6 +20505,14 @@ def make_handler(broadcaster, device_manager, token="", mcp_ctx=None):
             # zapomnij. Każda odpowiedź niesie CAŁĄ listę układów ORAZ świeży stan nakładek —
             # panel odrysowuje pasek z odpowiedzi, a nie ze zgadywania (nakładki nie mają
             # zdarzenia w strumieniu; panel pyta o nie sam, patrz `ovlPanelSync` w rf-41).
+            if path == "/overlay/sciaga":
+                dd = data if isinstance(data, dict) else {}
+                info, blad = ovl_sciaga_zapisz(dd.get("dev"), dd.get("uklad"), dd.get("gif"), dd.get("key"),
+                                               dd.get("w"), dd.get("h"))
+                if blad:
+                    return self._serve_json({"ok": False, "error": blad})
+                return self._serve_json(info)
+
             if path == "/overlay-layout/save":
                 # MIGAWKĘ ROBI SERWER, nie panel. Panel wysyła samą nazwę: on rysuje okna z tego,
                 # co dostał ostatnim odpytaniem, a stan mógł się w międzyczasie zmienić (drugie
@@ -21549,7 +21632,7 @@ def make_handler(broadcaster, device_manager, token="", mcp_ctx=None):
                 # `items` liczone z TREŚCI pliku, a nie przepisane z jego pola `items`: nazwy
                 # siedzą w konfiguracji i to one wylądują na kapslu, więc podgląd ma mówić o nich,
                 # a nie o metadanych, które starszy build mógł zapisać niespójnie.
-                return self._serve_json({"ok": True, **analyze_config(cfg),
+                return self._serve_json({"ok": True, **analyze_config(cfg, _ruch_pose_here(d)),
                                          **setup_requirements(cfg, machine_caps(self.dm, d)),
                                          "items": setup_items(cfg),
                                          "adoptable": setup_adoptable(cfg),
@@ -22071,6 +22154,25 @@ def make_handler(broadcaster, device_manager, token="", mcp_ctx=None):
             self.end_headers()
             if not head:
                 self.wfile.write(body)
+
+        def _serve_ovl_sciaga(self, dev, uklad):
+            """GIF ściągi ruchu dla okna nakładki. Bez cache'u: nazwa się nie zmienia, a treść tak
+            (okno dokleja `&v=<ts>`, więc i tak pyta o nowy adres po każdej zmianie)."""
+            p = ovl_sciaga_sciezka(dev, uklad)
+            if not p or not os.path.isfile(p):
+                return self.send_error(404, "Nie ma takiej ściągi")
+            try:
+                with open(p, "rb") as f:
+                    body = f.read()
+            except OSError:
+                return self.send_error(404, "Nie ma takiej ściągi")
+            self.send_response(200)
+            self.send_header("Content-Type", "image/gif")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(body)
 
         def _serve_scan_tlo(self, nazwa):
             """Zrzut ekranu spod podglądu skanera. Osobno od `_serve_static`, bo czyta z `Settings/`
@@ -27122,6 +27224,215 @@ def _describe_rule(r):
     return f"{what} → klawisz {ks}{tail}"
 
 
+# ============================================================================
+#  ŚCIĄGA RUCHU — jak ruszyć kapslem, żeby reguła zadziałała (2026-11-26)
+# ----------------------------------------------------------------------------
+#  Podgląd zestawu (okno importu, Biblioteka) rysuje przy każdej regule kapsel 3D, który
+#  pokazuje ruch (rf-28f/rf-28g). Serwer daje FAKTY, panel składa zdanie i animację — ta sama
+#  umowa co `setup_motion_facts`, bo panel jest dwujęzyczny, a plik zestawu nie.
+#
+#  ⭐ PRÓG TO NIE KĄT RĘKI. Metryka, którą porównuje reguła, przeszła już przez wzmocnienie osi
+#  (`gain` 0,3–4), odwrócenie kierunku (`inv`) i łańcuch strojenia osi (zero, martwa strefa,
+#  zakres, krzywa — `_pose_shape`). „roll > 30" przy wzmocnieniu ×2 to fizycznie ok. 15°.
+#  Dlatego odwracamy ten łańcuch TUTAJ, na tych samych liczbach, którymi liczy `PoseFilter.pose()`,
+#  i panel dostaje kąt fizyczny ze znakiem: pitch < 0 = do przodu, roll < 0 = w lewo, twist > 0 =
+#  obrót w lewo (te same znaki co kafle Mapowania, `TRIG_TILES` w rf-12c).
+#
+#  Strojenie ruchu jedzie w pliku tylko wtedy, gdy autor je zapisał. Bez sekcji `pose` po wczytaniu
+#  zostaje strojenie TEGO kapsla, więc liczymy na nim (`here`) — inaczej ściąga obiecywałaby kąty
+#  z cudzych ustawień.
+# ============================================================================
+RUCH_TWIST_CEIL = 240.0   # °/s — praktyczny sufit obrotu żyroskopu ±250 °/s (patrz rf-12c)
+
+
+def _ruch_pose(file_pose, here=None):
+    """Strojenie, z którym reguły zestawu będą liczone po wczytaniu: pola z pliku na strojeniu
+    kapsla (albo domyślnym). Zwraca (gain, inv, axes, skąd)."""
+    gain, inv, axes, src = 1.0, {"pitch": False, "roll": False}, pose_axes_default(), "default"
+    if isinstance(here, dict):
+        try:
+            gain = max(0.3, min(4.0, float(here.get("gain", gain))))
+        except (TypeError, ValueError):
+            pass
+        if isinstance(here.get("inv"), dict):
+            inv = {k: bool(here["inv"].get(k, False)) for k in ("pitch", "roll")}
+        if isinstance(here.get("axes"), dict):
+            axes = sanitize_pose_axes(here["axes"], axes)
+        src = "here"
+    if isinstance(file_pose, dict) and file_pose:
+        if "gain" in file_pose:
+            try:
+                gain = max(0.3, min(4.0, float(file_pose["gain"])))
+            except (TypeError, ValueError):
+                pass
+        if isinstance(file_pose.get("inv"), dict):
+            inv = {k: bool(file_pose["inv"].get(k, inv.get(k, False))) for k in ("pitch", "roll")}
+        if isinstance(file_pose.get("axes"), dict):
+            axes = sanitize_pose_axes(file_pose["axes"], axes)
+        src = "file"
+    return gain, inv, axes, src
+
+
+def _ruch_unshape(t, a, k):
+    """Odwrotność `_pose_shape`: wejście łańcucha, które daje na wyjściu `t`. None = wyjście
+    tej wartości nie osiąga nigdy (zakres przycięty niżej, niż sięga próg)."""
+    if not isinstance(a, dict) or not a.get("on"):
+        return t
+    mag, sign = (max(0.0, t), 1.0) if k == "tilt" else (abs(t), (1.0 if t >= 0 else -1.0))
+    out_hi, dead, in_hi, e = a["outHi"], a["dead"], a["inHi"], a["expo"] or 1.0
+    if mag <= 0.0:
+        return a["zero"]
+    if out_hi <= 0.0 or mag >= out_hi:
+        return None
+    lin = (mag / out_hi) ** (1.0 / e)
+    return sign * (dead + lin * max(0.0, in_hi - dead)) + a["zero"]
+
+
+def rule_motion_facts(r, pose, rules=None, depth=0):
+    """FAKTY ŚCIĄGI dla jednej reguły — panel składa z nich zdanie i ruch kapsla 3D.
+    kind: lean (pitch/roll) | tilt | twist | shake | button | gesture | text
+    goals: kąty fizyczne ze znakiem (° albo °/s dla twist), band: pasmo [od, do],
+    note: rest (działa w spoczynku) | unreachable | ceiling | neg | channel | ref | complex."""
+    gain, inv, axes, psrc = pose
+    src = r.get("source") if isinstance(r.get("source"), dict) else {}
+    kind = str(src.get("kind") or "axis")
+    beh = str(r.get("behavior") or "once")
+    out = {"kind": "text", "beh": beh, "gain": round(gain, 2), "poseFrom": psrc,
+           "label": str(r.get("label") or "")[:60],      # nazwa od autora; bez niej karta mówi samym ruchem
+           "more": len(r.get("extraConditions") or []) if isinstance(r.get("extraConditions"), list) else 0,
+           "act": {"keySpec": str(r.get("keySpec") or "")[:80],
+                   "sequence": str(r.get("sequence") or "")[:200],
+                   "noAction": bool(r.get("noAction"))}}
+
+    def _num(v, d):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return d
+    if beh in ("multi", "taps"):
+        out["n"] = max(1, int(_num(r.get("crossings"), 2)))
+        out["win"] = max(100, int(_num(r.get("windowMs"), 600)))
+    if beh == "dwell":
+        out["dwell"] = max(0, int(_num(r.get("dwellMs"), 500)))
+    if beh == "continuous":
+        out["every"] = max(10, int(_num(r.get("intervalMs"), 100)))
+    if r.get("neg"):
+        out["note"] = "neg"
+        return out
+
+    if kind == "trigger":
+        ref = str(src.get("ref") or "")
+        tgt = next((x for x in (rules or []) if isinstance(x, dict) and str(x.get("id") or "") == ref), None)
+        if tgt is None or depth >= 3 or tgt is r:
+            out["note"] = "ref"
+            return out
+        inner = rule_motion_facts(tgt, pose, rules, depth + 1)
+        # Ruch z reguły, na którą wskazuje warunek; zachowanie i akcja z TEJ reguły.
+        for k in ("kind", "axis", "goals", "band", "level", "holdMs", "desc", "note"):
+            if k in inner:
+                out[k] = inner[k]
+        out["via"] = str(tgt.get("label") or tgt.get("id") or "")[:60]
+        return out
+    if kind == "gesture":
+        out["kind"] = "gesture"
+        out["desc"] = str(src.get("desc") or "")[:120]
+        return out
+    if kind == "button":
+        if str(r.get("cmp") or ">") not in (">", ">="):
+            out["note"] = "rest"
+            return out
+        out["kind"] = "button"
+        out["holdMs"] = int(_num(src.get("holdMs"), 250))
+        return out
+    if kind != "filter":
+        out["note"] = "channel"
+        return out
+
+    metric = str(src.get("metric") or "")
+    cmp = str(r.get("cmp") or ">")
+    t1 = _num(r.get("threshold"), 0.0)
+    t2 = _num(r.get("thresholdHi"), t1) if r.get("thresholdHi") is not None else t1
+    lo, hi = min(t1, t2), max(t1, t2)
+    absv = bool(r.get("abs")) and metric != "tilt"
+
+    if metric == "spin":
+        # Potrząśnięcie: energia |żyro| w surowych LSB, bez wzmocnienia osi (patrz FILTER_METRICS).
+        if cmp not in (">", ">=") or t1 < 0:
+            out["note"] = "rest"
+            return out
+        out["kind"] = "shake"
+        out["level"] = 1 if t1 < 9000 else (2 if t1 < 18000 else 3)
+        if t1 > 32000:
+            out["note"] = "unreachable"
+        return out
+    if metric not in ("pitch", "roll", "tilt", "twist"):
+        out["note"] = "channel"
+        return out
+
+    # Wartości METRYKI, które reguła musi zobaczyć (ze znakiem). Pusta lista = działa w spoczynku.
+    goals, band = [], None
+    if cmp in (">", ">="):
+        if absv:
+            goals = [t1, -t1] if t1 >= 0 else []
+        elif t1 >= 0:
+            goals = [t1]
+    elif cmp in ("<", "<="):
+        if not absv and t1 <= 0 and metric != "tilt":
+            goals = [t1]
+    elif cmp == "in":
+        if absv and lo > 0:
+            band, goals = (lo, hi), [(lo + hi) / 2, -(lo + hi) / 2]
+        elif not absv and (lo > 0 or hi < 0):
+            band, goals = (lo, hi), [(lo + hi) / 2]
+    elif cmp == "out":
+        if absv and lo <= 0:
+            goals = [hi, -hi]
+        elif not absv and lo <= 0 <= hi:
+            goals = [g for g in (hi, lo) if (g > 0 or (g < 0 and metric != "tilt"))]
+    if not goals:
+        out["note"] = "rest"
+        return out
+
+    full = POSE_AXIS_FULL[metric]
+    a = axes.get(metric) if isinstance(axes, dict) else None
+
+    def phys(m):
+        v = _ruch_unshape(m, a, metric)
+        if v is None:
+            return None
+        p = v / gain
+        if inv.get(metric):
+            p = -p
+        return p
+    pg = [phys(g) for g in goals]
+    lim = 90.0 if metric in ("pitch", "roll") else (180.0 if metric == "tilt" else RUCH_TWIST_CEIL)
+    ok = [p for p in pg if p is not None and abs(p) <= lim]
+    if not ok:
+        out["note"] = "ceiling" if metric == "twist" else "unreachable"
+        ok = [g for g in goals]       # liczby z reguły — panel i tak pokaże tekst, nie ruch
+    out["kind"] = "lean" if metric in ("pitch", "roll") else metric
+    out["axis"] = metric
+    out["goals"] = [round(p, 1) for p in ok]
+    if band is not None:
+        b = [phys(band[0]), phys(band[1])]
+        if None not in b:
+            out["band"] = sorted(round(abs(x), 1) for x in b)
+    if metric != "twist" and full and any(abs(p) > lim for p in pg if p is not None):
+        out["note"] = out.get("note") or "unreachable"
+    return out
+
+
+def _ruch_pose_here(d):
+    """Strojenie ruchu kapsla `d` w kształcie sekcji `pose` zestawu (dla `_ruch_pose`)."""
+    p = getattr(d, "pose", None) if d is not None else None
+    if p is None:
+        return None
+    try:
+        return {"gain": p.gain, "inv": dict(p.inv), "axes": p.axes}
+    except Exception:
+        return None
+
+
 def _classify_rule(r):
     """Rule classification: {level, keys[], reasons[], label, desc}."""
     reasons = []
@@ -27159,11 +27470,23 @@ def _classify_rule(r):
             "desc": _describe_rule(r)}
 
 
-def analyze_config(cfg):
-    """Security preview of an imported set: rules + classification + groups."""
+def analyze_config(cfg, here_pose=None):
+    """Security preview of an imported set: rules + classification + groups.
+    `here_pose` = strojenie ruchu kapsla, do którego zestaw trafi (dla ściągi ruchu)."""
     cfg = cfg if isinstance(cfg, dict) else {}
     rules = cfg.get("rules") if isinstance(cfg.get("rules"), list) else []
-    ruleinfo = [_classify_rule(r) for r in rules if isinstance(r, dict)]
+    plist = [r for r in rules if isinstance(r, dict)]
+    pose = _ruch_pose(cfg.get("pose"), here_pose)
+    ruleinfo = []
+    for r in plist:
+        info = _classify_rule(r)
+        # ŚCIĄGA RUCHU (rf-28f): jak ruszyć kapslem, żeby ta reguła zadziałała. Błąd w tej
+        # dokładce nie może zepsuć podglądu bezpieczeństwa — wtedy reguła zostaje przy samym opisie.
+        try:
+            info["ruch"] = rule_motion_facts(r, pose, plist)
+        except Exception:
+            info["ruch"] = {"kind": "text", "note": "complex"}
+        ruleinfo.append(info)
     risky = sum(1 for r in ruleinfo if r["level"] == "risky")
     groups = [k for k in SETUP_KEYS if k in cfg and cfg.get(k) not in (None, {}, [])]
     return {

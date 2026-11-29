@@ -28,6 +28,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
+# Polska lista zmian (2026-11-29): te same nagłówki wersji, więc wydanie przenosi „Unreleased” w obu plikach.
+CHANGELOG_PL = os.path.join(ROOT, "CHANGELOG.pl.md")
 MONITOR = os.path.join(ROOT, "ribbitflip_monitor.py")
 TESTY = ("tests/test_changelog_style.py", "tests/test_i18n_dupes.py", "tests/test_i18n_quotes.py")
 RE_WERSJA = re.compile(r'^APP_VERSION = "(\d+)\.(\d+)\.(\d+)"', re.M)
@@ -192,10 +194,17 @@ def main():
     except ValueError as e:
         sys.exit(str(e))
     zapisz(CHANGELOG, nowy)
+    pliki_zmian = ["CHANGELOG.md"]
+    if os.path.isfile(CHANGELOG_PL):
+        try:
+            zapisz(CHANGELOG_PL, przenies(czytaj(CHANGELOG_PL), v, dzis))
+            pliki_zmian.append("CHANGELOG.pl.md")
+        except (ValueError, SystemExit) as e:
+            sys.exit("CHANGELOG.pl.md: %s" % e)
     mon = czytaj(MONITOR)
     zapisz(MONITOR, RE_WERSJA.sub('APP_VERSION = "%s"' % v, mon, count=1))
 
-    for krok in (("add", "CHANGELOG.md", "ribbitflip_monitor.py"),
+    for krok in (("add", *pliki_zmian, "ribbitflip_monitor.py"),
                  ("commit", "-q", "-m", "Release v" + v),
                  ("tag", "-a", "v" + v, "-m", "RibbitFlip v%s%s%s" % (v, "\n\n", tresc_czysta))):
         kod, out = git(*krok)

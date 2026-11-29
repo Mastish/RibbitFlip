@@ -29,7 +29,9 @@ function _rfdClock() {
   } catch (e) { return ""; }
 }
 
-// post: {title, body} · tags: ["🎮 Granie", …] · opts: {author, file}
+// post: {title, body} · tags: ["🎮 Granie", …] · opts: {author, file, gif, gifName}
+// `gif` = adres `data:` ściągi ruchu z kreatora (rf-39f / rf-28h). Discord pokazuje załączony GIF jako
+// obrazek nad plikami, więc makieta też: tylko adres `data:image/gif`, nic innego nie wejdzie do `src`.
 function rfDiscordPreview(post, tags, opts) {
   const o = opts || {};
   const who = String(o.author || "").trim() || _gl("Ty", "You");
@@ -41,13 +43,16 @@ function rfDiscordPreview(post, tags, opts) {
       '<span class="dc-fname">' + miEsc(o.file) + "</span>" +
       '<span class="dc-fnote">' + miEsc(_gl("załącznik", "attachment")) + "</span></div>"
     : "";
+  const gif = (typeof o.gif === "string" && o.gif.indexOf("data:image/gif;base64,") === 0)
+    ? '<img class="dc-gif" src="' + miEsc(o.gif) + '" alt="' + miEsc(o.gifName || "GIF") + '">'
+    : "";
   return '<div class="dc-post">' +
     '<div class="dc-thread"><div class="dc-title">' + miEsc(post.title) + "</div>" +
     (pills ? '<div class="dc-tags">' + pills + "</div>" : "") + "</div>" +
     '<div class="dc-msg"><div class="dc-av" aria-hidden="true">' + miEsc(_rfdInitial(who)) + "</div>" +
     '<div class="dc-mid"><div class="dc-head"><span class="dc-user">' + miEsc(who) + "</span>" +
     '<span class="dc-ts">' + miEsc(_gl("dzisiaj o ", "today at ") + _rfdClock()) + "</span></div>" +
-    '<div class="dc-body">' + _rfdMd(post.body) + "</div>" + file +
+    '<div class="dc-body">' + _rfdMd(post.body) + "</div>" + gif + file +
     "</div></div></div>";
 }
 

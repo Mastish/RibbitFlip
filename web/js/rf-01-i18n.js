@@ -2970,6 +2970,17 @@ const I18N_EN={
  // (koniec sekcji L4e)
  // ===== Notatka gracza w nakładce (2026-11-21) =====
  "notatka gracza":"player's note",
+ "ściąga ruchu (GIF)":"motion cheat sheet (GIF)",
+ "Ściąga ruchu":"Motion cheat sheet",
+ "Ściąga powstanie, gdy panel RibbitFlip będzie otwarty.":"The cheat sheet will be made while the RibbitFlip panel is open.",
+ "Układ ściągi":"Cheat sheet layout",
+ "Plansza ruchów":"Move board",
+ "Slajdy":"Slides",
+ "Odśwież":"Refresh",
+ "Wszystkie ruchy naraz":"Every move at once",
+ "Jeden ruch na slajd, większy":"One move per slide, bigger",
+ "Złóż GIF od nowa z obecnego zestawu kapsla":"Make the GIF again from the capsule's current setup",
+ "Okno pokazuje gotowy obrazek, bez modelu 3D, więc nie obciąża komputera w trakcie gry. Po zmianie zestawu panel składa ściągę od nowa sam.":"The window shows a ready picture, no 3D model, so it does not load the computer during play. When the setup changes, the panel makes the cheat sheet again by itself.",
  "Twoja klawiszologia":"Your key guide",
  "Jedna linijka to jedna rzecz. To, co stoi przed dwukropkiem, okno pokaże w ramce klawisza.":"One line is one thing. Whatever comes before the colon, the window shows in a key frame.",
  // (koniec sekcji notatki gracza)
@@ -3220,6 +3231,7 @@ function setLang(l,remember){_lang=(l==='en')?'en':'pl';
   try{if(typeof restRelang==="function")restRelang();}catch(e){}       // vault card: the state pill („🔒 zablokowany"), its buttons and the empty states are _gl() at paint time
   try{if(typeof rfGsRelang==="function")rfGsRelang();}catch(e){}   // auto sets by game: the pill and the remembered list are _gl() at render time
   try{if(typeof dgRelang==="function")dgRelang();}catch(e){}       // „Zgłoś problem": pill, file list, forum button and the untouched post template are _gl() at paint time
+  try{if(typeof rfShareRelang==="function")rfShareRelang();}catch(e){} // kreator posta: kroki, makieta i GIF ze ściągą ruchu są _gl() w chwili rysowania
   try{if(typeof padCtlRender==="function")padCtlRender();}catch(e){} // capsule→controller hub: names, badges and options are _gl() at build time
   try{if(typeof scanSekcjeRelang==="function")scanSekcjeRelang();}catch(e){} // pasek skanerów: napisy biorą EN przy budowie paska, więc wraca się do polskiego przez przebudowę
   try{if(typeof dmRelang==="function")dmRelang();}catch(e){}       // „Moduły" matrix: headers, tooltips and cell labels are _gl() at paint time

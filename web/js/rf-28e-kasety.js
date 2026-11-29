@@ -513,16 +513,23 @@ function rfKasetaCoRobi(it) {
           return { sec: an[i] || { devName: dv.name }, rules: Array.isArray(st.rules) ? st.rules : [] };
         });
       } else {
-        secs = [{ sec: { motion: x.a.motion }, rules: Array.isArray(x.cfg.rules) ? x.cfg.rules : [] }];
+        secs = [{ sec: { motion: x.a.motion, rules: x.a.rules }, rules: Array.isArray(x.cfg.rules) ? x.cfg.rules : [] }];
       }
       let any = false;
       secs.forEach(function (s) {
         const part = _kasEl("div", "kas-co-cap");
         const head = (typeof rfRoleHeadHtml === "function") ? rfRoleHeadHtml(s.sec) : "";
         if (head) { const h = document.createElement("div"); h.innerHTML = head; part.appendChild(h); any = true; }
-        const chips = _kasChips(s.rules);
+        // ŚCIĄGA RUCHU (rf-28f/rf-28g): karty z kapslem 3D. Reguła, która ma kartę, nie powtarza się
+        // niżej na liście tekstowej; zostają na niej tylko reguły, których ruchu nie da się pokazać.
+        const rk = (typeof rfRuchSciagaHtml === "function") ? rfRuchSciagaHtml(s.sec, { skin: rfRuchSkin(x.isB),
+          gif: { name: (x.env && x.env.name) || (it && it.name) || "", gra: (x.env && x.env.forApp) || "", autor: (x.env && x.env.author) || "", role: (s.sec && s.sec.role && s.sec.role.name) || (x.isB ? (s.sec && s.sec.devName) || "" : "") } }) : "";
+        if (rk) { const w = document.createElement("div"); w.innerHTML = rk; part.appendChild(w.firstChild); any = true; }
+        const an = Array.isArray(s.sec && s.sec.rules) ? s.sec.rules : [];
+        const left = (rk && typeof rfRuchMaKarte === "function") ? s.rules.filter(function (r, i) { return !rfRuchMaKarte(an[i]); }) : s.rules;
+        const chips = _kasChips(left);
         if (chips) { part.appendChild(chips); any = true; }
-        else if (x.isB) {
+        else if (x.isB && !s.rules.length) {
           part.appendChild(_kasEl("div", "ts-norule", _kasT("Bez reguł przycisku, ten kapsel prowadzi sam ruch.",
             "No button rules, this capsule only drives the motion.")));
         }
@@ -532,6 +539,7 @@ function rfKasetaCoRobi(it) {
         "Ten zestaw nie niesie reguł, tylko ustawienia modułów (lista niżej).",
         "This setup carries no rules, only module settings (listed below).")));
       try { if (typeof applyLang === "function") applyLang(body); } catch (e) { }
+      if (typeof rfRuchMount === "function") rfRuchMount(body);
     })
     .catch(fail);
   return box;

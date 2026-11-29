@@ -795,6 +795,8 @@
   .rfs-howto li::marker{color:var(--pink-d);font-weight:800}
   .rfs-act{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px}
   .rfs-acttx{flex:0 1 auto}
+  .rfs-gifuk{display:inline-flex;gap:4px}
+  .rfs-gifuk[hidden]{display:none}
   .rfs-howto .rfs-dlnote{margin-top:5px}
   .rfs-howto .rfs-hint-add{flex:none;display:block;margin:2px 0 0}
   /* „Gdzie to zgłosić" (rf-47b): two destinations under ONE numbered step, each its own flex row.
@@ -847,6 +849,8 @@
   .dc-fname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     color:#00a8fc;font-size:13px}
   .dc-fnote{flex:0 0 auto;color:#949ba4;font-size:11px}
+  /* ściąga ruchu jako GIF (rf-28h): Discord pokazuje załączony obrazek nad plikami, do ~550 px szerokości */
+  .dc-gif{display:block;max-width:min(100%,550px);height:auto;margin-top:9px;border-radius:8px}
 
   /* ===== IMPORT FROM A LINK (rf-29b-link) — same felt chrome, one field ===== */
   .rfl-card{width:min(520px,96vw)}

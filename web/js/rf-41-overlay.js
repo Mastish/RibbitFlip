@@ -228,7 +228,7 @@ const OVL_EYE_ICON='<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false
 // WHERE EACH PART LIVES on the cheat sheet — hovering its row in the drawer lights the real thing
 // up. The labels are one word each ("opis", "liczniki"), and a word is not a picture: the only
 // honest answer to "which one is that?" is to point at it.
-const OVL_PART_SEL={head:".ov-head",pose:".ov-pose",front:".ov-front",note:".ov-note",motion:".ov-mouse",press:".ov-press",
+const OVL_PART_SEL={head:".ov-head",pose:".ov-pose",front:".ov-front",note:".ov-note",sciaga:".ov-sciaga",motion:".ov-mouse",press:".ov-press",
   pad:".ov-padbox",rules:".ov-rules",graph:".tr-detail",cond:".ov-cond",fires:".ov-fires",
   midi:".ov-midi",wheel:".ov-wheel","pad.who":".ov-pad-who"};
 
@@ -308,6 +308,9 @@ const OVL_PARTS=[
   // NOTATKA GRACZA (2026-11-21): klawiszologia albo ściąga napisana przez człowieka (`cfg.note`,
   // edytor na ekranie „Nakładka”). Wyłączona domyślnie: pusta notatka nie ma czego pokazać.
   {key:"note",  label:"notatka gracza", cls:"ovl-no-note"},
+  // ŚCIĄGA RUCHU (2026-11-29): gotowy GIF „Jak ruszać kapslem” z obecnego zestawu (`ovlSciagaSync`).
+  // Zwykły obrazek z serwera, bez modelu 3D: składa go panel (rf-28i), okno tylko pokazuje.
+  {key:"sciaga",label:"ściąga ruchu (GIF)", cls:"ovl-no-sciaga"},
   {key:"motion",label:"ruch",       cls:"ovl-no-motion"},
   // The capsule's button, live: a lamp, how long it has been held, and the last six seconds as
   // bars. Off by default like the graph — it earns its room only for someone tuning a "hold for
@@ -465,11 +468,35 @@ function ovlNoteHtml(txt){
             :`<div class="ov-note-row"><span class="ov-note-v">${e(l)}</span></div>`;
   }).join("");
 }
+// ŚCIĄGA RUCHU: GIF tego kapsla w układzie okna, z serwera (`/overlay/sciaga.gif`). Okno pyta co 15 s,
+// czy panel nie złożył nowego (zmiana zestawu), i podmienia obrazek tylko wtedy. Bez GIF-a: jedno zdanie,
+// skąd się weźmie, zamiast pustego prostokąta.
+let _ovlSciaga={dev:"",uklad:"",ts:-1,timer:0};
+function ovlSciagaSync(cfg){
+  if(typeof RF_OVL==="undefined"||!RF_OVL)return;
+  const on=!!(cfg&&cfg.show&&cfg.show.sciaga), uklad=(cfg&&cfg.sciagaUklad==="karuzela")?"karuzela":"plansza";
+  if(!on){clearInterval(_ovlSciaga.timer);_ovlSciaga.timer=0;return;}
+  if(_ovlSciaga.uklad!==uklad||_ovlSciaga.dev!==RF_OVL_DEV){_ovlSciaga.uklad=uklad;_ovlSciaga.dev=RF_OVL_DEV;_ovlSciaga.ts=-1;}
+  const pytaj=function(){
+    fetch("/overlay/sciaga?dev="+encodeURIComponent(_ovlSciaga.dev)+"&uklad="+_ovlSciaga.uklad).then(r=>r.json()).then(function(j){
+      const ts=j&&j.have?(+j.ts||0):0;
+      if(ts===_ovlSciaga.ts)return;
+      _ovlSciaga.ts=ts;
+      const html=ts
+        ?`<img class="ov-sciaga-img" alt="${_cvT("Ściąga ruchu")}" src="/overlay/sciaga.gif?dev=${encodeURIComponent(_ovlSciaga.dev)}&uklad=${_ovlSciaga.uklad}&v=${ts}">`
+        :`<div class="ov-sciaga-brak">${_cvT("Ściąga powstanie, gdy panel RibbitFlip będzie otwarty.")}</div>`;
+      for(const n of document.querySelectorAll(".ov-sciaga"))if(!n.dataset.dev||n.dataset.dev===_ovlSciaga.dev)n.innerHTML=html;
+    }).catch(function(){});
+  };
+  pytaj();
+  if(!_ovlSciaga.timer)_ovlSciaga.timer=setInterval(pytaj,15000);
+}
 const OVL_SCALE_PARTS=[
   {key:"head",  label:"nagłówek"},
   {key:"pose",  label:"orientacja"},
   {key:"front", label:"przód kapsla"},
   {key:"note",  label:"notatka gracza"},
+  {key:"sciaga",label:"ściąga ruchu (GIF)"},
   {key:"motion",label:"ruch"},
   {key:"press", label:"naciśnięcia"},
   {key:"pad",   label:"kontroler"},
@@ -577,6 +604,7 @@ if(RF_OVL){
     // with `if(el)`, which is what makes a missing bar an ordinary state instead of a crash.
     ovlBarSync(cfg.winBar!==false);
     {const nh=ovlNoteHtml(cfg.note||""); for(const n of document.querySelectorAll(".ov-note"))if(n.innerHTML!==nh)n.innerHTML=nh;}
+    ovlSciagaSync(cfg);
     document.documentElement.setAttribute("data-theme",cfg.theme||"bare");
     document.documentElement.classList.toggle("ovl-bg",!!(cfg.show&&cfg.show.bg));
     for(const b of document.querySelectorAll(".ovl-theme"))b.classList.toggle("on",b.dataset.theme===(cfg.theme||"bare"));
@@ -591,7 +619,7 @@ if(RF_OVL){
     // WHY: cv() is memoized; this is the one place the palette underneath it changes.
     if(typeof cvReset==="function")cvReset();
     for(const b of document.querySelectorAll(".ovl-outline"))b.classList.toggle("on",b.dataset.outline===outl);
-    for(const b of document.querySelectorAll(".ovl-ball"))b.classList.toggle("on",b.dataset.ball===(cfg.ball||"kula"));
+    for(const b of document.querySelectorAll(".ovl-ball"))b.classList.toggle("on",b.dataset.ball===(cfg.ball||"kapsel"));
     {const row=document.getElementById("ovlOutlineRow");
      if(row)row.style.display=((cfg.theme||"bare")==="bare"&&!(cfg.show&&cfg.show.bg))?"":"none";}
     // SIZE ZOOMS THE CONTENT, NOT THE BAR. Zooming <body> put the bar inside the zoom, so dragging
@@ -706,7 +734,7 @@ if(RF_OVL){
   // ze swoim blokiem. Dlatego nie przypisujemy porządku „blokom", tylko idziemy po dzieciach
   // w kolejności, w jakiej stoją: element rozpoznany zaczyna nową grupę, a każdy nierozpoznany
   // dokleja się do poprzedniej. Bez tego uchwyt kuli zostawałby na miejscu, gdy kula odjeżdża.
-  const OVL_ORDER_SEL={head:".ov-head", pose:".ov-pose", front:".ov-front", note:".ov-note", motion:".ov-mouse", press:".ov-press",
+  const OVL_ORDER_SEL={head:".ov-head", pose:".ov-pose", front:".ov-front", note:".ov-note", sciaga:".ov-sciaga", motion:".ov-mouse", press:".ov-press",
     pad:".ov-padbox", wheel:".ov-wheel", rules:".ov-rules", midi:".ov-midi"};
   function ovlOrderCol(col){
     const ord=ovlOrderOf(OVL.cfg);

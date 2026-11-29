@@ -265,7 +265,11 @@ function keyLabel(spec){
   // A click at a point has coordinates in its name, so no dictionary can hold it — it is composed
   // in the current language on the spot (rf-12b), like the rest of this function does.
   if(typeof ptSpecLabel==="function"){const p=ptSpecLabel(spec);if(p)return p;}
-  const pl=KEYLABEL[spec]||spec;
+  // Tłumaczymy WYŁĄCZNIE nazwy z listy szybkiego wyboru. Surowa nazwa klawisza („i", „a", „w") jest
+  // już sobą, a przepuszczona przez słownik polskich słów robiła z klawisza „i" w angielskim panelu
+  // „and" (znalezione przy ściądze ruchu 26.11).
+  const pl=KEYLABEL[spec];
+  if(!pl)return spec;
   return (typeof _lang!=="undefined"&&_lang==="en"&&I18N_EN[pl]!=null)?I18N_EN[pl]:pl;
 }
 function ruleKeyLabel(r){

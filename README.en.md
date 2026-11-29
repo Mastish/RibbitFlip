@@ -22,15 +22,14 @@
 
 <p align="center">
   <b>Turn the "Triki" capsule's motion into whatever you can think of.</b><br>
-  The "Triki" capsule has a motion sensor and a button inside. RibbitFlip connects it to your computer,<br>
-  and you decide what happens when you tilt, turn or click it: skip a track, jump in a game,<br>
-  play a note, switch off a lamp. Everything runs on your own computer, with no cloud and no accounts.
+  RibbitFlip is a free Windows app that turns the "Triki" capsule into a motion controller for your whole computer.<br>
+  Tilt, turn or click the capsule and RibbitFlip does what you set up: presses a key, moves the mouse,<br>
+  pushes a gamepad button, plays a note or sends a command to another program. Everything runs on your own computer, with no cloud and no accounts.
 </p>
 
 <p align="center">
-  Runs on Windows · free · works with the "Triki" capsule sold by Żabka.<br>
-  Also built for people with motor disabilities: <a href="#accessibility-a-computer-with-one-signal">run a computer with one signal</a>.<br>
-  Want to try it straight away? <a href="#try-it-right-away-ribbitbeat">Play RibbitBeat</a>, the rhythm game that comes with the project.
+  Windows · free · open source (MIT) · needs the "Triki" capsule sold by Żabka.<br>
+  Also built for people with motor disabilities: <a href="#accessibility-a-computer-with-one-signal">run a computer with one signal</a>.
 </p>
 
 <p align="center">
@@ -39,6 +38,24 @@
   <img src="https://img.shields.io/badge/Platform-Windows-0078D6.svg" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/no-cloud%20·%20no%20telemetry-2f9e57.svg" alt="No cloud, no telemetry">
 </p>
+
+## What the "Triki" capsule is
+
+"Triki" is a small capsule with a motion sensor and a button that connects over Bluetooth. It is sold
+by Żabka, a Polish convenience store chain, for a few dozen złoty. Officially it only works with the
+games in Żabka's Żappka app. RibbitFlip lets you use it outside that app too: in PC games, in music
+software and to run a computer without a mouse and keyboard.
+
+The main part of the project is the RibbitFlip app. The [RibbitBeat](#also-included-the-ribbitbeat-game)
+game that comes with it is a bonus in an early version.
+
+> [!NOTE]
+> **An unofficial hobby project, not connected with Żabka.** RibbitFlip works with the "Triki"
+> capsule, but Żabka does not make, support or sponsor it. The full disclaimer is
+> [at the end of this file](#disclaimer).
+
+<p align="center"><img src="docs/assets/readme/panel-en.webp" alt="Screenshots of the real RibbitFlip app, changing every few seconds: the Controller with a virtual Xbox pad and a live condition chart, the Selection wheel, the Mouse, the Scanner with its test desktop, the Synth with a play pad and the capsule Connection." width="880"><br>
+<sub>The real RibbitFlip panel: Controller, Selection wheel, Mouse, Scanner, Synth and Connection.</sub></p>
 
 <p align="center"><a href="https://mastish.github.io/RibbitFlip/#jak"><img src="docs/assets/readme/karta-en.gif" alt="RibbitFlip card: see what the capsule can do. A carousel of short films about the app's modules, including controller emulation, the mouse, key mapping, the screen scanner and the AI assistant. Click to watch all 14 on the project page." width="880"></a><br>
 <sub><a href="https://mastish.github.io/RibbitFlip/#jak">▶ Click the card to watch 14 short films on the project page.</a></sub></p>
@@ -49,7 +66,7 @@
 
 - `RibbitFlip.exe`: the whole app; if you are not sure which one you want, it is this one.
 - `RibbitFlip-Essential.exe`: the same app without the Synth and the game, for when the capsule only drives your computer.
-- `RibbitBeat.exe`: just the rhythm game (preview), full screen straight away, to play with friends.
+- `RibbitBeat.exe`: just the RibbitBeat rhythm game (a bonus in an early version), full screen straight away, to play with friends.
   Capsules join the game when RibbitFlip or RibbitFlip Essential runs on the same computer.
 
 1. Download `RibbitFlip.exe` from [Releases](../../releases) and put it in a folder of its own.
@@ -100,16 +117,17 @@ and the capsule costs very little, so it is a cheap test before anyone buys spec
 To be fair: this is a hobby project, not a medical device.
 More: **[RibbitFlip as a helping hand](docs/en/helping-hand.md)**.
 
-## Try it right away: RibbitBeat
+## Also included: the RibbitBeat game
 
 <p align="center"><a href="https://mastish.github.io/RibbitFlip/#zagraj"><img src="docs/assets/plakaty/en-1-gra.jpg" alt="See all RibbitBeat posters in motion on the project page" width="820"></a><br>
 <sub><a href="https://mastish.github.io/RibbitFlip/#zagraj">▶ RibbitBeat posters in motion: the carousel on the project page</a></sub></p>
 
-**RibbitBeat** is the rhythm game that comes with the project and the quickest way to see the capsule
-in action: tilt it to hit the pitch of each note and hold the button while your frog should sing. Up to
-eight players at once, and without a capsule you can play with the mouse, the keyboard or a gamepad.
-The game is a **preview** and a **demo game, made with the help of AI** (code and artwork directed by
-the author of the project). In the panel, the **RibbitBeat** button in the **Try it out** group opens it.
+**RibbitBeat** is a rhythm game that comes with RibbitFlip as a bonus. It is the quickest way to see
+what the capsule does: tilt it to hit the pitch of each note and hold the button while your frog should
+sing. Up to eight players at once, and without a capsule you can play with the mouse, the keyboard or
+a gamepad. The game is in an **early version**, so the look and the scoring may still change. It was
+**made with the help of AI**: code and artwork directed by the author of the project. In the panel,
+the **RibbitBeat** button in the **Try it out** group opens it.
 The full description: **[RibbitBeat: the game that comes with the project](docs/en/ribbitbeat.md)**.
 
 ## Documentation

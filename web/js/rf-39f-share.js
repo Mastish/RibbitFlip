@@ -184,6 +184,10 @@ function _rfsSavedDomains() {
   return v;
 }
 
+// Zmiana języka przy otwartym kreatorze: kroki malują swoje napisy w `_sync` (`_gl` w chwili
+// rysowania), a makieta posta i GIF ze ściągą są w języku, w którym je złożono. Bez tego haka zostawały
+// w starym języku do następnego kliknięcia. Woła go `setLang` (rf-01).
+function rfShareRelang() { if (_rfsBack) _rfsRefresh(); }
 function rfShareClose() {
   const back = _rfsBack;
   if (!back) return;
@@ -615,6 +619,98 @@ function _rfsBuildStep2(host) {
   };
 }
 
+// ---- ŚCIĄGA RUCHU JAKO GIF (rf-28h) ------------------------------------------------------------
+// Kreator robi GIF SAM, gdy człowiek dojdzie do podglądu: te same karty „Jak ruszać kapslem", które
+// zobaczy pobierający w Bibliotece, w jednym pliku do wrzucenia do posta obok .json. Źródło to
+// dokładnie to, co wyjdzie w pliku: zestaw z zakresem z kroku „Plik", paczka z rolami z tego kroku,
+// preset wyzwalaczy z Biblioteki. Inne rodzaje (oś, mysz, REST) nie mają reguł ruchu, więc GIF-a nie ma.
+// Klucz to treść źródła + język: powrót do podglądu bez zmian nie składa GIF-a drugi raz.
+let _rfsGif = {key: "", st: "idle", blob: null, data: "", bytes: 0, pct: 0, file: "", run: 0};
+// Układ GIF-a (rf-28h): „plansza” (wszystko na jednym obrazku) albo „karuzela” (slajdy w formacie
+// podglądu Discorda). Wybór pamiętany w tej przeglądarce, bo autor zwykle ma swój ulubiony.
+let _rfsGifUklad = (function () { try { return localStorage.getItem("ribbitflip.sciagaUklad") === "karuzela" ? "karuzela" : "plansza"; } catch (e) { return "plansza"; } })();
+function _rfsGifUstawUklad(u) {
+  _rfsGifUklad = u === "karuzela" ? "karuzela" : "plansza";
+  try { localStorage.setItem("ribbitflip.sciagaUklad", _rfsGifUklad); } catch (e) { /* bez pamięci */ }
+}
+function _rfsGifZrodlo() {
+  const post = function (u, b) {
+    return fetch(u, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b)})
+      .then(function (r) { return r.json(); });
+  };
+  const lista = function (sec) { return (typeof RFRUCH !== "undefined" && RFRUCH.lista) ? RFRUCH.lista(sec) : []; };
+  const skin = function (b) { return (typeof rfRuchSkin === "function") ? rfRuchSkin(b) : ""; };
+  // Gra i autor do nagłówka GIF-a: z pól kreatora (te same, które pójdą do pliku), a dopiero potem z pliku.
+  const autor = function (env) { let a = ""; try { a = (typeof rfShareMeta === "function" && rfShareMeta().author) || ""; } catch (e) { /* brak */ } return a || (env && env.author) || ""; };
+  const gra = function (env) { return rfPostVal("setupFor") || (env && env.forApp) || ""; };
+  // Klucze `requires` z analizy (pad, midi, osc, screenpoint): GIF wypisuje je w „Zanim zaczniesz”.
+  const wymaga = function (a) { return (a && Array.isArray(a.requires) ? a.requires : []).map(function (r) { return r && r.key; }).filter(Boolean); };
+  if (_rfsKind === "setup") {
+    const sel = _rfsScope || _rfsAllScope();
+    return fetch("/setup").then(function (r) { return r.json(); }).then(function (env) {
+      const cfg = (env && env.config && typeof env.config === "object") ? env.config : {};
+      if (typeof _rfCfgKeep === "function") {
+        const keep = _rfCfgKeep(sel);
+        Object.keys(cfg).forEach(function (k) { if (!keep.has(k)) delete cfg[k]; });
+      }
+      return post("/setup/analyze", {config: cfg, envelope: env}).then(function (a) {
+        return {name: rfPostVal("setupName") || (env && env.name) || "", gra: gra(env), autor: autor(env), skin: skin(false),
+                wymaga: wymaga(a), sekcje: [{role: "", items: lista({motion: a.motion, rules: a.rules})}]};
+      });
+    });
+  }
+  if (_rfsKind === "bundle") {
+    return fetch("/bundle").then(function (r) { return r.json(); }).then(function (env) {
+      try { if (typeof rfBundleStampRoles === "function") rfBundleStampRoles(env); } catch (e) { /* role zostają domyślne */ }
+      return post("/bundle/analyze", {bundle: env}).then(function (a) {
+        return {name: rfPostVal("setupName") || (env && env.name) || "", gra: gra(env), autor: autor(env), skin: skin(true),
+                wymaga: wymaga(a), sekcje: (Array.isArray(a.devices) ? a.devices : []).map(function (d) {
+                  return {role: (d && d.role && d.role.name) || (d && d.devName) || "", items: lista(d)};
+                })};
+      });
+    });
+  }
+  if (_rfsKind === "trig" && _rfsTarget) {
+    return fetch("/library/item?kind=" + encodeURIComponent(_rfsLibKind("trig")) + "&name=" + encodeURIComponent(_rfsTarget))
+      .then(function (r) { return r.json(); }).then(function (res) {
+        const it = res && res.ok ? res.item : null;
+        const rules = Array.isArray(it) ? it : (it && (Array.isArray(it.rules) ? it.rules
+                      : (it.config && Array.isArray(it.config.rules) ? it.config.rules : []))) || [];
+        return post("/setup/analyze", {config: {rules: rules}}).then(function (a) {
+          return {name: _rfsTarget, autor: autor(null), skin: skin(false), sekcje: [{role: "", items: lista({rules: a.rules})}]};
+        });
+      });
+  }
+  return Promise.resolve(null);
+}
+// `paint` odświeża tylko wiersz GIF-a i makietę posta, NIE całe `_sync`, bo `_sync` woła tę funkcję.
+function _rfsGifAuto(paint, paintPct) {
+  if (typeof RFGIF === "undefined") { _rfsGif.st = "none"; paint(); return; }
+  const run = ++_rfsGif.run;
+  _rfsGifZrodlo().then(function (src) {
+    if (run !== _rfsGif.run) return;
+    if (!src || !src.sekcje.some(function (x) { return x.items.length; })) { _rfsGif.st = "none"; _rfsGif.key = ""; paint(); return; }
+    const uklad = _rfsGifUklad;
+    const key = (typeof _lang !== "undefined" ? _lang : "") + "|" + uklad + "|" + JSON.stringify(src);
+    if (key === _rfsGif.key && (_rfsGif.st === "ok" || _rfsGif.st === "busy")) { paint(); return; }
+    _rfsGif.key = key; _rfsGif.st = "busy"; _rfsGif.pct = 0; _rfsGif.data = "";
+    paint();
+    RFGIF.zrob(src, function (v) { if (key === _rfsGif.key) { _rfsGif.pct = v; paintPct(); } }, {uklad: uklad}).then(function (r) {
+      if (key !== _rfsGif.key) return;
+      // Podgląd w makiecie jako `data:`: polityka CSP panelu wpuszcza obrazki tylko z 'self' i data:.
+      const fr = new FileReader();
+      fr.onload = function () {
+        if (key !== _rfsGif.key) return;
+        _rfsGif.blob = r.blob; _rfsGif.bytes = r.bytes; _rfsGif.data = String(fr.result || "");
+        _rfsGif.file = RFGIF.nazwa(src, uklad); _rfsGif.st = "ok";
+        paint();
+      };
+      fr.onerror = function () { if (key === _rfsGif.key) { _rfsGif.st = "err"; paint(); } };
+      fr.readAsDataURL(r.blob);
+    }).catch(function () { if (key === _rfsGif.key) { _rfsGif.st = "err"; paint(); } });
+  }).catch(function () { if (run === _rfsGif.run) { _rfsGif.st = "err"; _rfsGif.key = ""; paint(); } });
+}
+
 function _rfsBuildStep3(host) {
   const p = document.createElement("p"); p.className = "rfs-intro";
   p.textContent = "Tak wygląda Twój wątek po opublikowaniu.";
@@ -651,6 +747,32 @@ function _rfsBuildStep3(host) {
   s1.row.appendChild(dl);
   const dlNote = document.createElement("p"); dlNote.className = "rfs-dlnote"; dlNote.hidden = true;
   s1.li.appendChild(dlNote);
+  // Ściąga ruchu jako GIF: składa się sama (patrz `_rfsGifAuto`), przycisk pobiera gotowy plik.
+  const gifBtn = document.createElement("button");
+  gifBtn.type = "button"; gifBtn.className = "btn sm rfs-gifdl"; gifBtn.hidden = true;
+  gifBtn.setAttribute("data-noi18n", "");
+  s1.row.appendChild(gifBtn);
+  // Wybór układu GIF-a: dwa przełączniki obok przycisku. Zmiana składa GIF od nowa.
+  const gifUk = document.createElement("span"); gifUk.className = "rfs-gifuk"; gifUk.hidden = true;
+  gifUk.setAttribute("role", "group"); gifUk.setAttribute("data-noi18n", "");
+  const ukBtn = {};
+  ["plansza", "karuzela"].forEach(function (u) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn sm rfs-gifuk-b"; b.dataset.uklad = u;
+    b.addEventListener("click", function () {
+      if (_rfsGifUklad === u) return;
+      _rfsGifUstawUklad(u);
+      _rfsGifAuto(function () { paintGif(); drawPreview(_rfsPost(), lastPills); }, paintGif);
+    });
+    ukBtn[u] = b; gifUk.appendChild(b);
+  });
+  s1.row.appendChild(gifUk);
+  const gifNote = document.createElement("p"); gifNote.className = "rfs-dlnote rfs-gifnote"; gifNote.hidden = true;
+  gifNote.setAttribute("data-noi18n", ""); gifNote.setAttribute("aria-live", "polite");
+  s1.li.appendChild(gifNote);
+  gifBtn.addEventListener("click", function () {
+    if (_rfsGif.st === "ok" && _rfsGif.blob) RFGIF.zapisz(_rfsGif.blob, _rfsGif.file);
+  });
   dl.addEventListener("click", function () {
     // Each kind has its OWN exporter, and every one of them already existed — the setup export
     // (handed the scope from step one instead of asking for it), the library's download-without-
@@ -746,9 +868,7 @@ function _rfsBuildStep3(host) {
     // Jeden skład na odświeżenie: podgląd i pomiar długości muszą patrzeć na DOKŁADNIE ten sam
     // tekst, a nie na dwa niezależne wywołania składarki.
     const post = _rfsPost();
-    view.innerHTML = (typeof rfDiscordPreview === "function")
-      ? rfDiscordPreview(post, pills, {file: rfPostFileName(_rfsKind, _rfsTargetName())})
-      : "";
+    drawPreview(post, pills);
     tagPills.textContent = "";
     if (!pills.length) {
       const none = document.createElement("i"); none.className = "rfs-nomod";
@@ -780,7 +900,44 @@ function _rfsBuildStep3(host) {
     }
     lenNote.hidden = !over.length;
     lenNote.textContent = over.join(" ");
+    _rfsGifAuto(function () { paintGif(); drawPreview(_rfsPost(), lastPills); }, paintGif);
   };
+  let lastPills = [];
+  function drawPreview(post, pills) {
+    lastPills = pills;
+    view.innerHTML = (typeof rfDiscordPreview === "function")
+      ? rfDiscordPreview(post, pills, {file: rfPostFileName(_rfsKind, _rfsTargetName()),
+                                       gif: _rfsGif.st === "ok" ? _rfsGif.data : "", gifName: _rfsGif.file})
+      : "";
+  }
+  function paintGif() {
+    const st = _rfsGif.st;
+    gifBtn.hidden = st !== "ok";
+    gifBtn.textContent = _gl("Pobierz ściągę .gif", "Download the cheat sheet .gif");
+    gifUk.hidden = !(st === "busy" || st === "ok" || st === "err");
+    gifUk.setAttribute("aria-label", _gl("Układ ściągi", "Cheat sheet layout"));
+    ukBtn.plansza.textContent = _gl("Plansza", "Board");
+    ukBtn.plansza.title = _gl("Wszystkie ruchy na jednym obrazku", "Every move in one picture");
+    ukBtn.karuzela.textContent = _gl("Slajdy", "Slides");
+    ukBtn.karuzela.title = _gl("Okładka ze spisem, potem jeden ruch na slajd; czytelne w miniaturze na czacie",
+                              "A contents cover, then one move per slide; readable as a chat thumbnail");
+    ["plansza", "karuzela"].forEach(function (u) {
+      const on = _rfsGifUklad === u;
+      ukBtn[u].classList.toggle("on", on); ukBtn[u].setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    gifNote.hidden = !(st === "busy" || st === "ok" || st === "err");
+    gifNote.classList.toggle("bad", st === "err" || (st === "ok" && RFGIF.zaDuzy(_rfsGif.bytes)));
+    gifNote.textContent = st === "busy"
+      ? _gl("Robię GIF ze ściągą ruchu… ", "Making the motion cheat sheet GIF… ") + Math.round(_rfsGif.pct * 100) + "%"
+      : st === "err" ? _gl("Nie udało się zrobić GIF-a ze ściągą. Plik .json wychodzi bez niego.",
+                           "The cheat sheet GIF could not be made. The .json goes out without it.")
+      : st === "ok" ? (RFGIF.zaDuzy(_rfsGif.bytes)
+          ? _gl("GIF ma " + RFGIF.mb(_rfsGif.bytes) + ", a Discord bez Nitro przyjmuje 10 MB. Pobierz go i tak albo wrzuć sam plik .json.",
+                "The GIF is " + RFGIF.mb(_rfsGif.bytes) + " and Discord without Nitro takes 10 MB. Download it anyway, or post just the .json.")
+          : _gl("Ściąga ruchu jako GIF (" + RFGIF.mb(_rfsGif.bytes) + "): wrzuć ją do posta razem z plikiem, a Discord pokaże ją od razu jako animację.",
+                "The motion cheat sheet as a GIF (" + RFGIF.mb(_rfsGif.bytes) + "): drop it into the post with the file and Discord shows it right away as an animation."))
+      : "";
+  }
 }
 
 // ---- navigation --------------------------------------------------------------

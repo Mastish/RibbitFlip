@@ -114,6 +114,8 @@
 <link rel="stylesheet" href="/web/css/31-curve-editors.css">
 <!-- Kasety zestawów (rf-28e): wybór kasety przy zapisie, kaseta na liście i w podglądzie, scena wczytania. -->
 <link rel="stylesheet" href="/web/css/32-kasety.css">
+<!-- Ściąga ruchu (rf-28f/rf-28g): karty „Jak ruszać kapslem” z kapslem 3D w oknie importu i w Bibliotece. -->
+<link rel="stylesheet" href="/web/css/33-ruch-sciaga.css">
 <!-- Przewodnik po panelu (rf-39p): warstwa z podświetleniem i dymek. -->
 <link rel="stylesheet" href="/web/css/27-tour.css">
 <!-- 15 is the overlay skin: it only ever applies inside html.rf-ovl, so it has to come last for
@@ -1568,8 +1570,8 @@ try{window.RF_LS_PRIOR=false;for(var i=0;i<localStorage.length;i++){var k=localS
               <option value="mahony">Standardowy (zalecany)</option>
               <option value="2d">2D — filtr 3D (inklinometr)</option></select>
             <select id="poseBall" title="Co pokazuje podgląd 3D: kulę z siatką osi albo model kapsla">
-              <option value="kula">Kula</option>
-              <option value="kapsel">Kapsel</option></select>
+              <option value="kapsel" selected>Kapsel</option>
+              <option value="kula">Kula</option></select>
             <select id="poseSkin" title="Wygląd kapsla: ta sama grafika w pigułce i w podglądzie 3D" hidden>
               <option value="1">Strzałki</option><option value="2">Żaba</option><option value="3">Punk</option>
               <option value="4">Czaszka</option><option value="5">Piorun</option><option value="6">Irokez</option>
@@ -1801,6 +1803,14 @@ try{window.RF_LS_PRIOR=false;for(var i=0;i<localStorage.length;i++){var k=localS
      kaseta na liście i w podglądzie zestawu, w oknie importu i animacja wczytania. Po rf-28c (czyta
      rfRoleHeadHtml i rfSetupAboutHtml); rf-29 i rf-39i* wołają go dopiero przy rysowaniu i kliknięciu. -->
 <script src="/web/js/rf-28e-kasety.js"></script>
+<!-- rf-28f/rf-28g — ŚCIĄGA RUCHU: z faktów `ruch` z `/setup/analyze` (serwer odwraca strojenie osi, więc
+     kąty są kątami ręki) składa zdanie i ruch kapsla 3D. rf-28 i rf-28e wołają je przy rysowaniu. -->
+<script src="/web/js/rf-28f-ruch-model.js"></script>
+<script src="/web/js/rf-28g-ruch-player.js"></script>
+<!-- GIF ze ściągą na Discorda (2026-11-26): te same karty w jednym animowanym pliku, składany w panelu. -->
+<script src="/web/js/rf-28h-ruch-gif.js"></script>
+<!-- rf-28i — ściąga ruchu w nakładce: panel składa GIF dla okien z blokiem „sciaga” i odkłada go na serwer. -->
+<script src="/web/js/rf-28i-ruch-gif-nakladka.js"></script>
 <script src="/web/js/rf-29-undo-import.js"></script>
 <!-- rf-29e — „Wczytaj i od razu aktywuj zestaw": jedno zapamiętane pole (okno importu + Biblioteka),
      które zaraz po wczytaniu włącza to, czego zestaw potrzebuje, a ten komputer ma wyłączone.

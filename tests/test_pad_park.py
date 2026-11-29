@@ -98,6 +98,9 @@ class _RecPad:
     def importable(self):
         return True
 
+    def import_problem(self):
+        return None
+
     @property
     def active(self):
         return True

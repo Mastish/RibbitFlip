@@ -1,0 +1,32 @@
+/* ŚCIĄGA RUCHU (rf-28f/rf-28g, 2026-11-26): karty „Jak ruszać kapslem" z kapslem 3D w oknie importu
+   zestawu i w opisie zestawu w Bibliotece. Karta = płótno z kapslem po lewej, zdania po prawej.
+   Grająca karta ma zieloną ramkę, żeby było widać, który ruch właśnie leci, bez migania tła. */
+.rk-sciaga{margin:6px 2px 8px;flex:0 0 auto}
+.rk-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:700;
+  letter-spacing:.04em;text-transform:uppercase;color:var(--dim);margin:0 2px 5px}
+.rk-hint{font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;font-style:italic}
+.rk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:6px}
+.rk-card{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 2px;border-radius:10px;
+  border:1.5px solid var(--line);background:var(--panel);cursor:default;outline:none;
+  transition:border-color .15s ease}
+.rk-card.on{border-color:var(--ok)}
+.rk-card:focus-visible{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+.rk-card.off{opacity:.62}
+.rk-cv{flex:0 0 auto;width:88px;height:88px}
+.rk-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+.rk-n{font-size:13px;font-weight:700;color:var(--ink);line-height:1.3}
+.rk-jak{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.4}
+.rk-ak{font-size:12px;font-weight:600;color:var(--dim);line-height:1.35;word-break:break-word}
+.rk-ar{color:var(--dim)}
+.rk-uw{font-size:11.5px;font-weight:600;color:var(--warn-ink);line-height:1.35}
+.rk-uw.bad{color:var(--bad-ink)}
+.rk-wzm{font-size:11px;color:var(--dim);line-height:1.35}
+/* „GIF na Discorda" (rf-28h): zwykły mały przycisk panelu, dosunięty do prawej krawędzi nagłówka.
+   Nagłówek pisze wersalikami, przycisk nie. Napis zmienia się w trakcie („Robię GIF… 40%"), więc
+   szerokość nie jest sztywna, a wyłączony stan zostaje czytelny (--dim na --panel). */
+.rk-h .rk-gifs{margin-left:auto;display:inline-flex;gap:6px;align-self:center;flex-wrap:wrap}
+.rk-h .rk-gif{align-self:center;display:inline-flex;align-items:center;gap:5px;
+  text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:700;white-space:nowrap}
+.rk-h .rk-gif .bic{width:14px;height:14px}
+.rk-h .rk-gif:disabled{cursor:progress;color:var(--dim);opacity:1}
+@media (prefers-reduced-motion: reduce){.rk-card{transition:none}}

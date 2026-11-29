@@ -26,14 +26,14 @@
   }catch(e){}})();
 </script>
 <title>RibbitFlip: zamień ruch kapsla „Triki” w co tylko wymyślisz</title>
-<meta name="description" content="RibbitFlip to nieoficjalny projekt hobbystyczny o otwartym kodzie, który zamienia ruch kapsla „Triki” w czysty sygnał, a ten podłączysz do czego chcesz: klawiatury, myszy, pada, MIDI, OSC, wywołań REST, OBS Studio i grywalnego syntezatora. Wszystko lokalnie, bez telemetrii.">
+<meta name="description" content="RibbitFlip to darmowa aplikacja na Windows, która robi z kapsla „Triki” z Żabki kontroler ruchu do całego komputera. Ruch kapsla zamienia w klawisze, mysz, przyciski pada, MIDI, OSC i dźwięki syntezatora. Kapsel oficjalnie działa tylko z grami w aplikacji Żappka. Nieoficjalny projekt o otwartym kodzie, wszystko lokalnie, bez telemetrii.">
 <link rel="icon" href="assets/icons/logo.png">
 <!-- H1 nad zgięciem jest w tym kroju, więc bez preloadu mignąłby zapasowym fontem i skoczyłby
      układ. Subset `latin` starcza na pierwszą klatkę; polskie znaki dociąga zwykły swap. -->
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/titan-one-latin.woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:title" content="RibbitFlip: zamień ruch kapsla „Triki” w co tylko wymyślisz">
-<meta property="og:description" content="Nieoficjalny projekt hobbystyczny o otwartym kodzie: wyzwalacze klawiatury i myszy, mysz w powietrzu, wirtualny pad Xbox, MIDI, OSC, wywołania REST, OBS Studio i grywalny syntezator XY. Wszystko z panelu w przeglądarce, lokalnie.">
+<meta property="og:description" content="Darmowa aplikacja na Windows, która robi z kapsla „Triki” z Żabki kontroler ruchu: klawiatura i mysz, mysz w powietrzu, wirtualny pad Xbox, MIDI, OSC, OBS Studio i syntezator. Nieoficjalny projekt o otwartym kodzie, wszystko lokalnie.">
 <!-- Karta podglądu linku: logo na filcu, 1200×630 (Messenger, Facebook, LinkedIn). Logo mieści się też w kwadratowym
      kadrze ze środka (WhatsApp). Generowana skryptem poza repozytorium z mascot.png i felt.png. -->
 <meta property="og:image" content="https://mastish.github.io/RibbitFlip/assets/social-card.jpg">
@@ -845,12 +845,13 @@
       <h1><span data-lang="en" class="blk">Turn the Triki capsule's motion into
           <span class="g heroRot"><span class="gen set" style="--pc:118%;--rest:1.6deg;--col:#d81678;--colInk:#70073b"><span class="stk base">whatever you can think of</span></span></span></span><span data-lang="pl" class="blk">Zamień ruch kapsla Triki w
           <span class="g heroRot"><span class="gen set" style="--pc:118%;--rest:1.6deg;--col:#d81678;--colInk:#70073b"><span class="stk base">co tylko wymyślisz</span></span></span></span></h1>
-      <p class="lead"><span data-lang="en">The Triki capsule has a motion sensor inside. RibbitFlip connects it to your
-        computer, and you decide what happens when you tilt, turn or click it: skip a track, jump in a game, play
+      <p class="lead"><span data-lang="en">The Triki capsule is a small Bluetooth motion controller from Żabka, a Polish
+        convenience store chain, and officially it only works with the games in Żabka's app. RibbitFlip connects it to
+        your computer, and you decide what happens when you tilt, turn or click it: skip a track, jump in a game, play
         a note, switch off the lamp.</span>
-        <span data-lang="pl">Kapsel Triki ma w środku czujnik ruchu. RibbitFlip łączy go z komputerem, a Ty ustalasz,
-        co ma się stać, gdy go przechylisz, obrócisz albo klikniesz: przełączyć utwór, skoczyć w grze, zagrać nutę,
-        zgasić lampę.</span></p>
+        <span data-lang="pl">Kapsel Triki z Żabki to mały kontroler ruchu na Bluetooth, który oficjalnie działa tylko
+        z grami w aplikacji Żappka. RibbitFlip łączy go z komputerem, a Ty ustalasz, co ma się stać, gdy go przechylisz,
+        obrócisz albo klikniesz: przełączyć utwór, skoczyć w grze, zagrać nutę, zgasić lampę.</span></p>
       <p class="fakty"><span data-lang="en">Windows · free · needs the Triki capsule from Żabka · runs on your computer,
         no cloud, no account</span><span data-lang="pl">Windows · za darmo · potrzebny kapsel Triki z Żabki · działa
         na Twoim komputerze, bez chmury i kont</span></p>
@@ -1086,13 +1087,13 @@
        20 utworów wbudowanych (web/gry/js/piosenki.js), do 8 graczy (ZC_MAKS_GRACZY w zabi-chor.js).
        Zero pauz w treści, celowo. -->
   <section id="zagraj">
-    <h2 class="sec"><img src="assets/icons/arcade.png" alt="" width="80" height="80"><span data-lang="en">Try it right away: RibbitBeat</span><span data-lang="pl">Przetestuj od razu: RibbitBeat</span></h2>
+    <h2 class="sec"><img src="assets/icons/arcade.png" alt="" width="80" height="80"><span data-lang="en">Also included: the RibbitBeat game</span><span data-lang="pl">W zestawie: gra RibbitBeat</span></h2>
     <p class="sub"><span data-lang="en">The quickest way to see the capsule in action is the rhythm game built into
       the app. Nothing to set up: open the game, press the capsule's button and sing along with the frogs.</span>
       <span data-lang="pl">Najszybciej zobaczysz kapsel w akcji we wbudowanej grze rytmicznej. Nic nie ustawiasz:
       otwierasz grę, naciskasz przycisk kapsla i śpiewasz razem z żabami.</span>
-      <span data-lang="en">RibbitBeat is a preview for now: the look and scoring may still change.</span>
-      <span data-lang="pl">RibbitBeat jest na razie w wersji testowej: wygląd i punktacja mogą się jeszcze zmienić.</span></p>
+      <span data-lang="en">RibbitBeat is a bonus in an early version: the look and scoring may still change.</span>
+      <span data-lang="pl">RibbitBeat to dodatek we wczesnej wersji: wygląd i punktacja mogą się jeszcze zmienić.</span></p>
     <div class="karuzela rv" data-lang="en" tabindex="0" role="region" aria-roledescription="carousel" aria-label="RibbitBeat posters" data-etykieta="Poster">
       <div class="kar-okno"><div class="kar-tor">
           <figure class="kar-slajd" role="group" aria-roledescription="slide" aria-label="1 / 7"><img src="assets/plakaty/en-7-ogrze.jpg" alt="About: a free demo game for RibbitFlip, made with the help of AI" loading="lazy" width="1600" height="900"></figure>
@@ -1319,8 +1320,8 @@
             <span data-lang="pl">Nie, i nawet nie sprawdza, czy jest coś nowego. To jeden z tych ruchów
             sieciowych, których świadomie nie robi. Nową wersję pobierasz z zakładki
             <a target="_blank" rel="noopener" href="https://github.com/Mastish/RibbitFlip/releases">Releases</a>,
-            a co się w niej zmieniło, przeczytasz w
-            <a target="_blank" rel="noopener" href="https://github.com/Mastish/RibbitFlip/blob/main/CHANGELOG.md">changelogu</a>.
+            a co się w niej zmieniło, przeczytasz na
+            <a target="_blank" rel="noopener" href="https://github.com/Mastish/RibbitFlip/blob/main/CHANGELOG.pl.md">liście zmian</a>.
             Ustawienia, zestawy i profile leżą obok pliku, w folderze aplikacji, więc podmieniasz sam
             <code>.exe</code>, a reszta zostaje na miejscu.</span></p>
         </div>
@@ -1632,9 +1633,10 @@
     pl: { t: "RibbitFlip: zamień ruch kapsla „Triki” w co tylko wymyślisz",
           d: document.querySelector('meta[name=description]').content },
     en: { t: "RibbitFlip: turn the Triki capsule's motion into anything you can imagine",
-          d: "RibbitFlip is an unofficial, open-source hobby project that turns the 'Triki' motion capsule " +
-             "into a clean signal you can plug into anything: keyboard, mouse, gamepad, MIDI, OSC, REST " +
-             "calls, OBS Studio and a playable synth. Local only, no telemetry." }
+          d: "RibbitFlip is a free Windows app that turns Żabka's 'Triki' capsule into a motion controller " +
+             "for your whole computer: keyboard, mouse, gamepad, MIDI, OSC, OBS Studio and a synth. Officially " +
+             "the capsule only works with the games in Żabka's app. An unofficial open-source project, local " +
+             "only, no telemetry." }
   };
   // remember===false: tylko zastosuj język, nie zapisuj go. Tak wchodzi język wykryty na starcie —
   // gdyby lądował w localStorage, samo wejście na stronę zamieniałoby wykrycie w trwały wybór.

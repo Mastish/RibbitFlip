@@ -779,6 +779,9 @@ function renderOverview(){
       // NOTATKA GRACZA (rf-41 `ovlNoteHtml`): klawiszologia napisana przez człowieka dla TEGO okna.
       // Tylko w nakładce (w panelu CSS ją chowa) i tylko, gdy okno ją włączyło (`show.note`).
       `<div class="ov-note" data-dev="${esc(dev)}">${typeof ovlNoteHtml==="function"?ovlNoteHtml():""}</div>`+
+      // ŚCIĄGA RUCHU (rf-41 `ovlSciagaSync`): GIF „Jak ruszać kapslem” jako zwykły obrazek. Tylko
+      // w nakładce i tylko, gdy okno ją włączyło (`show.sciaga`).
+      `<div class="ov-sciaga" data-dev="${esc(dev)}"></div>`+
       `<canvas class="ov-mouse" data-dev="${esc(dev)}" title="Podgląd sterowania ruchem (mysz / gałka / krzyżak)" style="display:none"></canvas>`+
       // THE BUTTON, live. Hidden everywhere by default and switched on per overlay window (the
       // `press` part in rf-41) — mid-game the one thing that is genuinely hard to be sure about is

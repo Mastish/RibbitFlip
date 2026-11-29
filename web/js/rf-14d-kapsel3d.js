@@ -220,16 +220,16 @@ void main(){ vec3 n = normalize(vN); if(n.z < 0.0) n = -n;            // double-
   return { draw, get state() { return ctxLost ? "lost" : M(last).st; } };
 })();
 
-// WHICH PICTURE: "kula" (the gridded ball, default) or "kapsel". In the panel it is a per-browser
+// WHICH PICTURE: "kapsel" (the capsule model, default since 2026-11-29) or "kula" (the gridded ball). In the panel it is a per-browser
 // choice (localStorage, like the 2D/3D one); an overlay window runs in its own browser profile, so
 // there it is a setting of the window (`ball` in the overlay config, rf-41) and is read from there.
-POSE.ball = (() => { try { return localStorage.getItem("ribbitflip.poseBall") === "kapsel" ? "kapsel" : "kula"; } catch (e) { return "kula"; } })();
+POSE.ball = (() => { try { return localStorage.getItem("ribbitflip.poseBall") === "kula" ? "kula" : "kapsel"; } catch (e) { return "kapsel"; } })();
 function poseBallIsCap() {
-  if (typeof RF_OVL !== "undefined" && RF_OVL && typeof OVL !== "undefined" && OVL.cfg) return OVL.cfg.ball === "kapsel";
+  if (typeof RF_OVL !== "undefined" && RF_OVL && typeof OVL !== "undefined" && OVL.cfg) return OVL.cfg.ball !== "kula";
   return POSE.ball === "kapsel";
 }
 function setPoseBall(v) {
-  POSE.ball = v === "kapsel" ? "kapsel" : "kula";
+  POSE.ball = v === "kula" ? "kula" : "kapsel";
   try { localStorage.setItem("ribbitflip.poseBall", POSE.ball); } catch (e) {}
   const sel = document.getElementById("poseBall"); if (sel) sel.value = POSE.ball;
   _poseSkinShown = null; if (typeof syncPoseSkin === "function") syncPoseSkin();

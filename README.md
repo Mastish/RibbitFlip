@@ -16,16 +16,15 @@
 <h1 align="center">RibbitFlip</h1>
 
 <p align="center">
-  <b>Zamień ruch kapsla „Triki" w co tylko wymyślisz.</b><br>
-  Kapsel „Triki" ma w środku czujnik ruchu i przycisk. RibbitFlip łączy go z Twoim komputerem,<br>
-  a Ty ustalasz, co ma się stać, gdy kapsel przechylisz, obrócisz albo klikniesz: przełączyć utwór,<br>
-  skoczyć w grze, zagrać nutę, zgasić lampę. Wszystko dzieje się na Twoim komputerze, bez chmury i bez kont.
+  <b>Zamień ruch kapsla „Triki” w co tylko wymyślisz.</b><br>
+  RibbitFlip to darmowa aplikacja na Windows, która robi z kapsla „Triki” kontroler ruchu do całego komputera.<br>
+  Przechylasz, obracasz albo klikasz kapsel, a RibbitFlip reaguje tak, jak ustawisz: naciska klawisz, rusza myszą,<br>
+  wciska przycisk pada, gra nutę albo wysyła polecenie do innego programu. Wszystko dzieje się na Twoim komputerze, bez chmury i bez kont.
 </p>
 
 <p align="center">
-  Działa na Windows · jest darmowy · potrzebuje kapsla „Triki" z Żabki.<br>
-  Powstał także z myślą o osobach z niepełnosprawnością ruchową: <a href="#dostępność-komputer-jednym-sygnałem">komputer obsłużysz jednym sygnałem</a>.<br>
-  Chcesz sprawdzić od razu? <a href="#przetestuj-od-razu-ribbitbeat">Zagraj w RibbitBeat</a>, grę rytmiczną dołączoną do projektu.
+  Windows · za darmo · otwarty kod (MIT) · potrzebny kapsel „Triki” z Żabki.<br>
+  Powstał także z myślą o osobach z niepełnosprawnością ruchową: <a href="#dostępność-komputer-jednym-sygnałem">komputer obsłużysz jednym sygnałem</a>.
 </p>
 
 <p align="center">
@@ -35,10 +34,23 @@
   <img src="https://img.shields.io/badge/bez-chmury%20·%20bez%20telemetrii-2f9e57.svg" alt="Bez chmury, bez telemetrii">
 </p>
 
+## Czym jest kapsel „Triki”
+
+„Triki” to mały kapsel z czujnikiem ruchu i przyciskiem, który łączy się przez Bluetooth. Sprzedaje go
+Żabka, polska sieć sklepów, a kosztuje kilkadziesiąt złotych. Oficjalnie działa tylko z grami w Strefie
+Gier aplikacji Żappka. RibbitFlip pozwala używać go także poza nią: w grach na PC, w programach
+muzycznych i do obsługi komputera bez myszy i klawiatury.
+
+Główna część projektu to aplikacja RibbitFlip. Dołączona do niej gra
+[RibbitBeat](#w-zestawie-gra-ribbitbeat) jest dodatkiem we wczesnej wersji.
+
 > [!NOTE]
-> **Nieoficjalny projekt hobbystyczny, niezwiązany z Żabką.** RibbitFlip działa z kapslem „Triki",
+> **Nieoficjalny projekt hobbystyczny, niezwiązany z Żabką.** RibbitFlip działa z kapslem „Triki”,
 > ale Żabka go nie tworzy, nie wspiera ani nie sponsoruje. Pełne zastrzeżenie jest
 > [na końcu tego pliku](#zastrzeżenie).
+
+<p align="center"><img src="docs/assets/readme/panel-pl.webp" alt="Zrzuty z prawdziwej aplikacji RibbitFlip, zmieniające się co kilka sekund: Kontroler z wirtualnym padem Xbox i wykresem warunku na żywo, Koło wyboru, Mysz, Skaner z pulpitem testowym, Synth z padem grającym i Połączenie z kapslem." width="880"><br>
+<sub>Prawdziwy panel RibbitFlipa: Kontroler, Koło wyboru, Mysz, Skaner, Synth i Połączenie.</sub></p>
 
 <p align="center"><a href="https://mastish.github.io/RibbitFlip/#jak"><img src="docs/assets/readme/karta-pl.gif" alt="Karta RibbitFlip: zobacz, co potrafi kapsel. Karuzela krótkich filmów o modułach aplikacji, między innymi emulacja kontrolera, mysz, mapowanie klawiszy, skaner ekranu i asystent AI. Kliknij, żeby obejrzeć wszystkie 14 na stronie projektu." width="880"></a><br>
 <sub><a href="https://mastish.github.io/RibbitFlip/#jak">▶ Kliknij kartę i zobacz 14 krótkich filmów na stronie projektu.</a></sub></p>
@@ -49,7 +61,7 @@ W [Releases](../../releases) są trzy pliki:
 
 - `RibbitFlip.exe`: cała aplikacja; jeśli nie wiesz, który wybrać, to ten.
 - `RibbitFlip-Essential.exe`: ta sama aplikacja bez Syntha i gry, gdy kapsel ma tylko sterować komputerem.
-- `RibbitBeat.exe`: sama gra rytmiczna (wersja testowa), od razu na pełnym ekranie, do grania z przyjaciółmi.
+- `RibbitBeat.exe`: sama gra rytmiczna RibbitBeat (dodatek we wczesnej wersji), od razu na pełnym ekranie, do grania z przyjaciółmi.
   Kapsle dołączają do gry, gdy na tym samym komputerze działa RibbitFlip albo RibbitFlip Essential.
 
 1. Pobierz `RibbitFlip.exe` z [Releases](../../releases) i włóż go do osobnego folderu.
@@ -57,7 +69,7 @@ W [Releases](../../releases) są trzy pliki:
 3. Naciśnij środek kapsla i trzymaj go blisko komputera. Parowanie w Windows nie jest potrzebne.
 4. W zakładce **Zestawy** wczytaj gotowy zestaw i włącz jego moduł przełącznikiem **Wył./Wł.**
 
-Nie masz kapsla? Przełącz panel na **Symulację** i prowadź kapsel myszą. Pełna instrukcja,
+Bez kapsla przełącz panel na **Symulację** i prowadź kapsel myszą. Pełna instrukcja,
 okno SmartScreen i rozwiązywanie problemów: **[Pierwsze kroki](docs/pl/pierwsze-kroki.md)**.
 
 ## Jak to działa
@@ -65,7 +77,7 @@ okno SmartScreen i rozwiązywanie problemów: **[Pierwsze kroki](docs/pl/pierwsz
 <p align="center"><img src="docs/assets/jak-to-dziala-pl.png" alt="Kapsel Triki wysyła ruch przez Bluetooth do RibbitFlipa na Twoim komputerze. RibbitFlip zamienia go w klawiaturę i mysz, koło wyboru, skaner ekranu, gamepad, MIDI, OSC, usługi sieciowe, syntezator albo grę RibbitBeat, w której od razu wypróbujesz kapsel. Alt+R+F zatrzymuje wszystko naraz." width="820"></p>
 
 Kapsel przez cały czas mówi komputerowi, jak jest przechylony, czy się obraca i czy ktoś nacisnął
-przycisk. Ty ustalasz reguły w rodzaju **„gdy kapsel zrobi X, zrób Y"**, na przykład: gdy przechylę
+przycisk. Ty ustalasz reguły w rodzaju **„gdy kapsel zrobi X, zrób Y”**, na przykład: gdy przechylę
 kapsel w prawo, przełącz na następny utwór. Wszystko ustawiasz w **panelu**, który otwiera się
 w przeglądarce. Stop awaryjny `Alt`+`R`+`F` wyłącza wszystko naraz.
 
@@ -82,10 +94,10 @@ w przeglądarce. Stop awaryjny `Alt`+`R`+`F` wyłącza wszystko naraz.
 | **Synth** | Kapsel gra w przeglądarce jak instrument. |
 | **RibbitBeat** | Gra rytmiczna: śpiewasz nuty piosenki, przechylając kapsel, sam albo ze znajomymi. |
 
-Kilka kapsli naraz, gotowe zestawy do wymiany, nakładki nad grą i asystent AI (MCP):
-**[pełny opis funkcji](docs/pl/funkcje.md)**.
+O kilku kapslach naraz, gotowych zestawach do wymiany, nakładkach nad grą i asystencie AI (MCP)
+przeczytasz w **[pełnym opisie funkcji](docs/pl/funkcje.md)**.
 
-**Słabszy komputer?** Moduły, których nie używasz, wyłączysz przy starcie w **Ustawienia → Moduły
+Na słabszym komputerze moduły, których nie używasz, wyłączysz przy starcie w **Ustawienia → Moduły
 wyłączone przy starcie** albo parametrem, na przykład `RibbitFlip.exe --disable kolo,nakladka,synth,gra`.
 Szczegóły: **[Słabszy komputer](docs/pl/funkcje.md#słabszy-komputer-uruchom-tylko-potrzebne-moduły)**.
 
@@ -93,22 +105,23 @@ Szczegóły: **[Słabszy komputer](docs/pl/funkcje.md#słabszy-komputer-uruchom-
 
 RibbitFlip powstał także z myślą o osobach, które nie mogą korzystać ze standardowej myszy
 i klawiatury. **Skaner ekranu** zamienia jeden pewny ruch, na przykład skinienie głową albo
-naciśnięcie przycisku, w obsługę całego komputera. **Klik bez klikania** robi kliknięcie, gdy
-zatrzymasz kursor, a kapsel można przypiąć do czapki. To ta sama technika, co Switch Control
-w Apple i Switch Access w Androidzie, a kapsel kosztuje kilkadziesiąt złotych, więc to tani test,
-zanim ktoś kupi sprzęt specjalistyczny. Uczciwie: to projekt hobbystyczny, nie wyrób medyczny.
+naciśnięcie przycisku, w obsługę całego komputera. **Klik bez klikania** klika sam, gdy
+zatrzymasz kursor, a kapsel można przypiąć do czapki. To ta sama technika co Switch Control
+w Apple i Switch Access w Androidzie. Kapsel kosztuje kilkadziesiąt złotych, więc to tani test,
+zanim ktoś kupi sprzęt specjalistyczny. RibbitFlip jest projektem hobbystycznym, a nie wyrobem medycznym.
 Więcej: **[RibbitFlip jako pomocna dłoń](docs/pl/pomocna-dlon.md)**.
 
-## Przetestuj od razu: RibbitBeat
+## W zestawie: gra RibbitBeat
 
 <p align="center"><a href="https://mastish.github.io/RibbitFlip/#zagraj"><img src="docs/assets/plakaty/pl-1-gra.jpg" alt="Zobacz wszystkie plakaty RibbitBeat w ruchu na stronie projektu" width="820"></a><br>
 <sub><a href="https://mastish.github.io/RibbitFlip/#zagraj">▶ Plakaty RibbitBeat w ruchu: karuzela na stronie projektu</a></sub></p>
 
-**RibbitBeat** to gra rytmiczna dołączona do projektu i najszybszy sposób, żeby zobaczyć kapsel w akcji:
-przechylasz go, żeby trafić w wysokość nuty, i trzymasz przycisk, gdy Twoja żaba ma śpiewać. Do ośmiu
-graczy naraz, a bez kapsla zagrasz myszą, klawiaturą albo padem. Gra jest w **wersji testowej**
-i jest **grą demonstracyjną, stworzoną z pomocą AI** (kod i grafiki powstały pod kierunkiem autora
-projektu). W panelu otwiera ją przycisk **RibbitBeat** w grupie **Wypróbuj**. Pełny opis:
+**RibbitBeat** to gra rytmiczna dołączona do RibbitFlipa jako dodatek. Najszybciej pokazuje, jak
+działa kapsel: przechylasz go, żeby trafić w wysokość nuty, i trzymasz przycisk, gdy Twoja żaba ma
+śpiewać. Do ośmiu graczy naraz, a bez kapsla zagrasz myszą, klawiaturą albo padem. Gra jest
+we wczesnej wersji, więc wygląd i punktacja mogą się jeszcze zmienić. Powstała z pomocą AI:
+kod i grafiki pod kierunkiem autora projektu. W panelu otwiera ją przycisk **RibbitBeat** w grupie
+**Wypróbuj**. Pełny opis:
 **[RibbitBeat: gra dołączona do projektu](docs/pl/ribbitbeat.md)**.
 
 ## Dokumentacja
@@ -122,7 +135,7 @@ projektu). W panelu otwiera ją przycisk **RibbitBeat** w grupie **Wypróbuj**. 
 | wiedzieć, co aplikacja wysyła i jak jest zabezpieczona | [Bezpieczeństwo i prywatność](docs/pl/prywatnosc.md) |
 | uruchomić ze źródeł, zbudować `.exe`, poznać budowę | [Dla programistów](docs/pl/programisci.md) |
 | podłączyć asystenta AI | [MCP](docs/MCP.md) |
-| sprawdzić, co się zmieniło | [CHANGELOG](CHANGELOG.md) |
+| sprawdzić, co się zmieniło | [Lista zmian](CHANGELOG.pl.md) |
 | pomóc w rozwoju albo zgłosić lukę | [CONTRIBUTING](.github/CONTRIBUTING.md) · [SECURITY](.github/SECURITY.md) |
 
 Każdy moduł ma też w panelu zakładkę **Informacje** z poradnikiem i rysunkami.
@@ -155,9 +168,9 @@ RibbitBeat.spec         przepis samej gry; jej punkt wejścia to ribbitbeat_app.
 
 ## Społeczność
 
-Zestawy, pomoc, pomysły i nagrania: **[serwer Discord](https://discord.gg/tyv2MjjVdb)**, fora
-#zestawy, #pomoc, #pochwal-się i #pomysły. Przycisk **„Zgłoś problem"** w stopce panelu
-przygotuje zgłoszenie; nic nie jest wysyłane automatycznie. Powtarzalne błędy:
+Zestawy, pomoc, pomysły i nagrania znajdziesz na **[serwerze Discord](https://discord.gg/tyv2MjjVdb)**,
+na forach #zestawy, #pomoc, #pochwal-się i #pomysły. Przycisk **„Zgłoś problem”** w stopce panelu
+przygotuje zgłoszenie, ale niczego nie wysyła sam. Błędy, które się powtarzają, zgłaszaj w
 [GitHub Issues](../../issues).
 
 Apka jest darmowa i taka zostanie. Jeśli Ci się przydaje, możesz
@@ -171,10 +184,10 @@ Odtworzenie protokołu przez społeczność i podziękowania: [`CREDITS.md`](doc
 
 ## Zastrzeżenie
 
-- **Nieoficjalny projekt hobbystyczny.** RibbitFlip działa z kapslem „Triki" z Żabki, ale Żabka
+- **Nieoficjalny projekt hobbystyczny.** RibbitFlip działa z kapslem „Triki” z Żabki, ale Żabka
   go nie tworzy, nie wspiera ani nie sponsoruje.
-- **Nazwy wyłącznie opisowo.** „Triki" i wszystkie inne nazwy produktów, firm, gier, programów
+- **Nazwy wyłącznie opisowo.** „Triki” i wszystkie inne nazwy produktów, firm, gier, programów
   i usług należą do swoich właścicieli. Padają tylko po to, żeby pokazać, z czym RibbitFlip
   współpracuje, i nie oznaczają żadnego powiązania ani wsparcia.
-- **Bez gwarancji.** Aplikacja jest udostępniana „tak jak jest", do użytku hobbystycznego
+- **Bez gwarancji.** Aplikacja jest udostępniana „tak jak jest”, do użytku hobbystycznego
   i edukacyjnego (patrz [`LICENSE`](LICENSE)). To nie jest wyrób medyczny.

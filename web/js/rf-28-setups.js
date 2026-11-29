@@ -198,6 +198,10 @@ function rfSafetyModal(opts){
     const head=(typeof rfRoleHeadHtml==="function")?rfRoleHeadHtml(sec):"";
     if(head)rows.push(head);
     else if(sec.devName)rows.push(`<div class="ts-dev">🎮 ${miEsc(sec.devName)}</div>`);
+    // ŚCIĄGA RUCHU (rf-28f/rf-28g): kapsel 3D pokazuje, jak ruszyć, żeby reguły tego kapsla zadziałały.
+    // Pod rolą, nad listą bezpieczeństwa: lista niżej zostaje bez zmian, bo odpowiada na inne pytanie.
+    const rk=(typeof rfRuchSciagaHtml==="function")?rfRuchSciagaHtml(sec,{skin:rfRuchSkin(Array.isArray(a.devices))}):"";
+    if(rk)rows.push(rk);
     // KAPSEL BEZ ANI JEDNEJ REGUŁY to często DECYZJA autora, nie brak (prawy kapsel Isaaca nie ma
     // reguły przycisku, bo przycisk otwiera koło i reguła strzelałaby razem z nim). Powiedziane
     // wprost, bo sama rola nad pustym miejscem wygląda jak plik, z którego coś wypadło.
@@ -289,6 +293,7 @@ function rfSafetyModal(opts){
     (risky>0?`<button class="btn ts-danger" id="tsAdv" disabled>${_lblAdv}</button>`:'')+
     `</div></div>`;
   document.body.appendChild(ov);
+  if(typeof rfRuchMount==="function")rfRuchMount(ov);
   const close=()=>{document.removeEventListener("keydown",onKey); if(window.rfmClose) window.rfmClose(ov,()=>ov.remove()); else ov.remove();};
   const onKey=e=>{if(e.key==="Escape")close();};
   ov.addEventListener("click",e=>{if(e.target===ov)close();});
