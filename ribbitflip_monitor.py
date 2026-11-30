@@ -26651,7 +26651,7 @@ OBS = ObsClient()
 #  the footer of the panel, the tray tooltip, the Windows file properties of the .exe (generated
 #  from here by build_exe.bat) and every file the app exports. Semantic versioning, so a reader can
 #  tell a bug-fix release from one that changed behaviour.
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 #  Format versions of the files that leave the app. Bump one ONLY when a change makes older builds
 #  read that kind of file WRONG — adding a field with a sensible default does not, because every
 #  importer fills defaults in for what it does not find.

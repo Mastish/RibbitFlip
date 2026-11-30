@@ -7,9 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
 ### Added
 - **How to move the capsule:** every setup now comes with a cheat sheet. Before you load a setup, and in its Library entry, a 3D capsule acts out each move (lean, turn, shake or press) next to the key it triggers.
-- **Cheat sheet as a GIF:** one click turns the cheat sheet into an animated GIF for your Discord post. Pick a **board** with every move in one picture, or **slides** with one move at a time, sized to read well right in the chat. The share wizard makes it for you.
+- **Cheat sheet as a GIF:** one click turns the cheat sheet into an animated GIF for your Discord post: a **board** with every move in one picture, or **slides** with one move at a time. The share wizard makes it for you.
 - **Cheat sheet in the overlay:** an overlay window can keep the cheat sheet on screen while you play. It is a plain picture, so it doesn't slow the game down, and it updates by itself when you change the setup.
 
 ### Changed

@@ -7,9 +7,11 @@ Układ pliku idzie za [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
 ### Dodane
 - **Jak ruszać kapslem:** każdy zestaw ma teraz ściągę. Przed wczytaniem zestawu i w jego opisie w Bibliotece kapsel 3D pokazuje każdy ruch (pochylenie, obrót, potrząśnięcie albo kliknięcie) obok klawisza, który ten ruch naciska.
-- **Ściąga jako GIF:** jednym kliknięciem ściąga staje się animowanym GIF-em do posta na Discordzie. Do wyboru **plansza** ze wszystkimi ruchami na jednym obrazku albo **slajdy** z jednym ruchem naraz, czytelne od razu na czacie. Kreator posta robi GIF sam.
+- **Ściąga jako GIF:** jednym kliknięciem ściąga staje się animowanym GIF-em do posta na Discordzie: **plansza** ze wszystkimi ruchami na jednym obrazku albo **slajdy** z jednym ruchem naraz. Kreator posta robi go sam.
 - **Ściąga w nakładce:** okno nakładki może trzymać ściągę na ekranie w trakcie gry. To zwykły obrazek, więc nie spowalnia gry, a po zmianie zestawu odświeża się sam.
 
 ### Zmienione
