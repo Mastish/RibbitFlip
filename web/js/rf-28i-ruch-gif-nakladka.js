@@ -7,7 +7,8 @@
 //  PANEL tym samym koderem co GIF na Discorda (rf-28h) i odkłada go na serwer (`POST /overlay/sciaga`).
 //
 //  KIEDY SKŁADA: gdy okno ma blok włączony, a GIF-a nie ma albo powstał z innej treści. Treść = zestaw
-//  kapsla z `/setup` przepuszczony przez `/setup/analyze` (te same karty co w Bibliotece) + układ + język.
+//  kapsla z `/setup` przepuszczony przez `/setup/analyze` (te same karty co w Bibliotece) + układ + język
+//  + numer wyglądu `RFGIF.WYGLAD` (po zmianie rysowania w rf-28h zapisane GIF-y składają się od nowa).
 //  Klucz tej treści leży na serwerze obok GIF-a, więc zmiana zestawu albo układu daje nowy GIF, a samo
 //  otwarcie panelu nic nie składa. Sprawdzenie co 30 s przy widocznym panelu i chwilę po każdej zmianie
 //  w edytorze okna; „Odśwież" w edytorze składa od nowa bez pytania o klucz.
@@ -53,7 +54,7 @@ const RFSCIAGA_OVL = (() => {
   async function _zapewnij(dev, uklad, force) {
     const e = await zrodlo(dev);
     if (!e.sekcje[0].items.length) { ustaw(dev, uklad, { st: "none" }); return; }
-    const key = skrot((typeof _lang !== "undefined" ? _lang : "") + "|" + uklad + "|" + JSON.stringify(e));
+    const key = skrot((RFGIF.WYGLAD || 1) + "|" + (typeof _lang !== "undefined" ? _lang : "") + "|" + uklad + "|" + JSON.stringify(e));
     const info = await fetch("/overlay/sciaga?dev=" + encodeURIComponent(dev) + "&uklad=" + uklad).then(r => r.json()).catch(() => ({}));
     if (!force && info && info.have && info.key === key) { ustaw(dev, uklad, { st: "ok", ts: info.ts, bytes: info.bytes }); return; }
     ustaw(dev, uklad, { st: "busy", pct: 0 });

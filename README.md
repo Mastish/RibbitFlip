@@ -173,6 +173,10 @@ na forach #zestawy, #pomoc, #pochwal-się i #pomysły. Przycisk **„Zgłoś pro
 przygotuje zgłoszenie, ale niczego nie wysyła sam. Błędy, które się powtarzają, zgłaszaj w
 [GitHub Issues](../../issues).
 
+<p align="center"><img src="docs/assets/readme/sciaga-big-walk-pl.gif" alt="Animowana ściąga ruchu zestawu Big Walk na dwa kapsle, zrobiona przez RibbitFlipa: przy każdej regule kapsel 3D pokazuje ruch (pochylenie, obrót, potrząśnięcie, przycisk), obok krótkie zdanie, co zrobić, i klawisz albo przycisk myszy, który ten ruch naciska." width="880"><br>
+<sub>Tak wygląda ściąga ruchu, którą RibbitFlip robi sam. Kreator posta z karty „Wymiana z innymi” dokłada ją do zestawu,
+a w Bibliotece zrobisz ją przyciskiem „GIF: plansza” albo „GIF: slajdy”. Kto pobierze zestaw, od razu widzi, jak ruszać kapslem.</sub></p>
+
 Apka jest darmowa i taka zostanie. Jeśli Ci się przydaje, możesz
 [postawić mi kawę na Ko-fi](https://ko-fi.com/mastish) albo polecić ją znajomym.
 

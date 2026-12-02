@@ -456,6 +456,14 @@
     section{scroll-margin-top:150px}
   }
   #podziel .share{align-items:start}
+  /* Przykład GIF-a ze ściągą ruchu pod kartą Discorda (2026-12-02). Ta sama łata .shot co zrzuty, szersza
+     o ramkę, żeby GIF (948 px) stał w natywnym rozmiarze i drobny tekst kart był ostry. Dwa obrazki (EN i PL)
+     przełącza język strony; własne reguły, bo `.shot img{display:block}` przebija ogólne `[data-lang=pl]`. */
+  .sciaga{max-width:968px;margin:22px auto 0}
+  .sciaga figcaption{margin:10px 6px 2px;font-size:14px;line-height:1.45;color:var(--muted);text-align:center}
+  .sciaga img[data-lang=pl]{display:none}
+  html[data-l=pl] .sciaga img[data-lang=en]{display:none}
+  html[data-l=pl] .sciaga img[data-lang=pl]{display:block}
 
   /* ===== sections ===== */
   section{padding:52px 0 8px;scroll-margin-top:74px}
@@ -1140,7 +1148,7 @@
     <div class="share rv">
       <div>
         <p><span data-lang="en"><b>Nothing is posted automatically.</b> The app prepares the text and opens the forum;
-          you start the thread from your own account. Your own setup goes out through the wizard in the "Exchange with
+          you start the thread from your own account. Your own setup goes out through the wizard in the "Share with
           others" card of the Setups tab: it writes the title, tags and file for you.</span>
           <span data-lang="pl"><b>Nic nie jest wysyłane automatycznie.</b> Aplikacja przygotowuje treść i otwiera forum,
           a wpis zakładasz ze swojego konta. Swój zestaw wyślesz kreatorem z karty „Wymiana z innymi” w zakładce
@@ -1200,6 +1208,17 @@
         </a>
       </div>
     </div>
+    <!-- PRZYKŁAD GIF-A DO WSPÓŁDZIELENIA (2026-12-02): ściąga ruchu zestawu Big Walk na dwa kapsle, zrobiona
+         kodem aplikacji (RFGIF, układ „plansza”) z examples/big-walk-2-kapsle.bundle.json. Wersja EN to ten sam
+         zestaw z angielskimi nazwami reguł i ról, bo oryginał ma je po polsku. Te same pliki pokazują oba README. -->
+    <figure class="shot sciaga rv">
+      <img data-lang="en" src="assets/readme/sciaga-big-walk-en.gif" alt="Animated motion cheat sheet for the two-capsule Big Walk setup, made by RibbitFlip: for each rule a 3D capsule shows the move (tilt, turn, shake, button), next to a short line on what to do and the key or mouse button the move presses." loading="lazy" width="948" height="626">
+      <img data-lang="pl" src="assets/readme/sciaga-big-walk-pl.gif" alt="Animowana ściąga ruchu zestawu Big Walk na dwa kapsle, zrobiona przez RibbitFlipa: przy każdej regule kapsel 3D pokazuje ruch (pochylenie, obrót, potrząśnięcie, przycisk), obok krótkie zdanie, co zrobić, i klawisz albo przycisk myszy, który ten ruch naciska." loading="lazy" width="948" height="626">
+      <figcaption><span data-lang="en">This is the motion cheat sheet RibbitFlip makes on its own. The post wizard adds it to your setup, and in
+        the Library the “GIF: board” or “GIF: slides” button makes one. Whoever downloads the setup sees right away how to move the capsule.</span>
+        <span data-lang="pl">Tak wygląda ściąga ruchu, którą RibbitFlip robi sam. Kreator posta dokłada ją do zestawu, a w Bibliotece
+        zrobisz ją przyciskiem „GIF: plansza” albo „GIF: slajdy”. Kto pobierze zestaw, od razu widzi, jak ruszać kapslem.</span></figcaption>
+    </figure>
   </section>
 
 

@@ -7,6 +7,9 @@ Układ pliku idzie za [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), 
 
 ## [Unreleased]
 
+### Zmienione
+- **GIF ze ściągą, plansza:** wszystkie karty ruszają się naraz, więc pętla trwa kilka sekund, a nie pół minuty. Ściąga w nakładce sama złoży się od nowa po aktualizacji.
+
 ## [1.1.0] - 2026-11-30
 
 ### Dodane

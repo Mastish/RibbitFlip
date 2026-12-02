@@ -11,7 +11,7 @@
 //  pod swoją rolą).
 //
 //  JAK WYGLĄDA (2026-11-29): dwa układy, opisane przy `UKLADY` niżej. „Plansza" to siatka kart jak
-//  w panelu, w której gra jedna karta po kolei; „karuzela" to slajdy 640×360 z okładką i jednym ruchem
+//  w panelu, w której wszystkie karty grają naraz (od 2026-12-02); „karuzela" to slajdy 640×360 z okładką i jednym ruchem
 //  na slajd. Oba mają klawisz w ramce, kolor kapsla dla każdej ręki i pasek „Zanim zaczniesz".
 //  Tego samego kodera używa blok „Ściąga ruchu" w nakładce (rf-28i): panel składa GIF raz, serwer go
 //  trzyma, a okno nakładki pokazuje go jak zwykły obrazek, bez modelu 3D.
@@ -168,9 +168,9 @@ const RFGIF = (() => {
 
   // ------------------------------------------------------------------ wspólne
   // DWA UKŁADY (2026-11-29):
-  //  • „plansza" — wszystkie karty naraz, jak w panelu. Gra JEDNA karta po kolei (ramka w kolorze
-  //    kapsla), reszta stoi w spoczynku: przy dziewięciu kartach ruszających się naraz oko nie wie,
-  //    gdzie patrzeć. Do nakładki i do posta, gdy ktoś chce całość na jednym obrazku.
+  //  • „plansza" — wszystkie karty naraz, jak w panelu, i wszystkie grają NARAZ (od 2026-12-02; od 29.11
+  //    grała jedna karta po kolei, ale pętla rosła do prawie 30 s). Do nakładki i do posta, gdy ktoś
+  //    chce całość na jednym obrazku.
   //  • „karuzela" — 640×360, czyli format podglądu Discorda: okładka ze spisem całego zestawu, potem
   //    jeden ruch na slajd z dużym kapslem i klawiszem w ramce. Czytelna w miniaturze na czacie.
   // Pierwsza klatka obu układów jest pełną ściągą: kto ma wyłączone odtwarzanie GIF-ów, widzi tylko ją.
@@ -510,12 +510,11 @@ const RFGIF = (() => {
       g.fillStyle = hd.kolor; rr(g, M, hd.y + 4, 14, 14, 7); g.fill();
       g.fillStyle = C.ink; g.font = "800 14px " + FB; g.fillText(przytnij(g, hd.t, W - 2 * M - 24), M + 21, hd.y + 16);
     });
-    const ramka = function (ctx, c, aktywna) {
+    const ramka = function (ctx, c) {
       ctx.save();
       if (c.o.off) ctx.globalAlpha = 0.62;
       rr(ctx, c.x + 0.75, c.y + 0.75, CW - 1.5, c.h - 1.5, 10); ctx.fillStyle = C.panel; ctx.fill();
-      ctx.lineWidth = aktywna ? 3 : 1.5; ctx.strokeStyle = aktywna ? c.s.kolor : C.line;
-      rr(ctx, c.x + (aktywna ? 1.5 : 0.75), c.y + (aktywna ? 1.5 : 0.75), CW - (aktywna ? 3 : 1.5), c.h - (aktywna ? 3 : 1.5), 10); ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = C.line; ctx.stroke();
       ctx.fillStyle = c.s.kolor; ctx.fillRect(c.x + 1.5, c.y + 12, 3, c.h - 24);
       let ty = c.y + (c.h - c.th) / 2;
       c.b.forEach(function (bl) {
@@ -526,7 +525,7 @@ const RFGIF = (() => {
       if (c.o.klawisz) rysujKlawisz(ctx, c.x + TX, ty + 3, c.o.klawisz, 24, TW);
       ctx.restore();
     };
-    cards.forEach(function (c) { ramka(g, c, false); kapsel(g, c, c.d.klip ? c.d.klip.still() : null, false, c.cvx, c.cvy, CV, C.panel); });
+    cards.forEach(function (c) { ramka(g, c); kapsel(g, c, c.d.klip ? c.d.klip.still() : null, false, c.cvx, c.cvy, CV, C.panel); });
     {
       let fy = yb + 16;
       g.fillStyle = C.dim; g.font = "700 12px " + FB;
@@ -535,28 +534,27 @@ const RFGIF = (() => {
       stopka(g, W, ys, C);
     }
 
-    // KLATKI: karty grające po kolei. Każda gra swój ruch raz, od spoczynku do spoczynku, w ramce.
+    // KLATKI (2026-12-02): wszystkie karty grają NARAZ, jak w pierwszej wersji z 26.11 (wersja „jedna
+    // karta po kolei" z 29.11 dawała pętlę prawie 30 s przy dziewięciu kartach). Pętla trwa tyle, co
+    // najdłuższy ruch (1,6–6 s); krótsze ruchy powtarzają się, ile się zmieści, i czekają w spoczynku.
+    // Klatka 0 to pełna ściąga z kapslami w pozie docelowej (dla wyłączonego odtwarzania GIF-ów).
     const gra = cards.filter(c => c.gra);
     const klatki = [{ delay: gra.length ? 90 : 100, rysuj: ctx => { ctx.drawImage(base, 0, 0); return "full"; } }];
-    const rect = c => [c.x - 1, c.y - 1, CW + 2, c.h + 2];
-    gra.forEach(function (c, gi) {
-      const D = Math.max(1400, Math.min(4200, c.d.klip.dur + 300));
-      const n = Math.ceil(D / (DELAY_PL * 10));
-      const poprz = gi ? gra[gi - 1] : null;
+    if (gra.length) {
+      const T = Math.max(1600, Math.min(6000, gra.reduce((m, c) => Math.max(m, c.d.klip.dur), 0)));
+      const frAt = function (c, t) {
+        const kl = c.d.klip, D = Math.max(1, kl.dur), reps = Math.max(1, Math.floor(T / D));
+        return t < reps * D ? kl.at(t % D, Math.floor(t / D)) : kl.at(D - 1, reps - 1);
+      };
+      const n = Math.ceil(T / (DELAY_PL * 10));
       for (let j = 0; j < n; j++) {
         klatki.push({ delay: DELAY_PL, rysuj: function (ctx) {
-          const rs = [];
-          if (j === 0 && poprz) { ctx.drawImage(base, poprz.x - 1, poprz.y - 1, CW + 2, poprz.h + 2, poprz.x - 1, poprz.y - 1, CW + 2, poprz.h + 2); rs.push(rect(poprz)); }
-          if (j === 0) { ctx.drawImage(base, c.x - 1, c.y - 1, CW + 2, c.h + 2, c.x - 1, c.y - 1, CW + 2, c.h + 2); ramka(ctx, c, true); rs.push(rect(c)); }
-          kapsel(ctx, c, klatkaKlipu(c, j * DELAY_PL * 10 - 150), true, c.cvx, c.cvy, CV, C.panel);
-          rs.push([c.cvx, c.cvy, CV, CV]);
-          return rs;
+          return gra.map(function (c) {
+            kapsel(ctx, c, frAt(c, j * DELAY_PL * 10), true, c.cvx, c.cvy, CV, C.panel);
+            return [c.cvx, c.cvy, CV, CV];
+          });
         } });
       }
-    });
-    if (gra.length) {
-      const last = gra[gra.length - 1];
-      klatki.push({ delay: 40, rysuj: function (ctx) { ctx.drawImage(base, last.x - 1, last.y - 1, CW + 2, last.h + 2, last.x - 1, last.y - 1, CW + 2, last.h + 2); return [rect(last)]; } });
     }
     const bytes = await koduj(W, H, klatki, prog, limit);
     return { bytes, w: W, h: H, frames: klatki.length };
@@ -782,7 +780,9 @@ const RFGIF = (() => {
       setTimeout(() => { btn.disabled = false; btn.textContent = label; }, 4500);
     }
   }
-  return { zrob: zrobKolejka, pobierz, nazwa, mb, zaDuzy, zapisz, UKLADY };
+  // WYGLAD: numer wyglądu GIF-a. Wchodzi do klucza ściągi w nakładce (rf-28i), więc podbicie go po zmianie
+  // rysowania składa zapisane GIF-y od nowa. 2 = plansza z kartami grającymi naraz (2026-12-02).
+  return { zrob: zrobKolejka, pobierz, nazwa, mb, zaDuzy, zapisz, UKLADY, WYGLAD: 2 };
 })();
 
 function rfRuchGifPobierz(e, btn, uklad) { return RFGIF.pobierz(e, btn, uklad); }

@@ -179,6 +179,10 @@ Setups, help, ideas and clips: the **[Discord server](https://discord.gg/tyv2Mjj
 problem"** button in the panel footer prepares a report; nothing is sent automatically.
 Reproducible bugs: [GitHub Issues](../../issues).
 
+<p align="center"><img src="docs/assets/readme/sciaga-big-walk-en.gif" alt="Animated motion cheat sheet for the two-capsule Big Walk setup, made by RibbitFlip: for each rule a 3D capsule shows the move (tilt, turn, shake, button), next to a short line on what to do and the key or mouse button the move presses." width="880"><br>
+<sub>This is the motion cheat sheet RibbitFlip makes on its own. The post wizard in the "Share with others" card adds it to your setup,
+and in the Library the "GIF: board" or "GIF: slides" button makes one. Whoever downloads the setup sees right away how to move the capsule.</sub></p>
+
 It is free and it stays free. If it helps you, you can
 [buy me a coffee on Ko-fi](https://ko-fi.com/mastish) or pass it on to a friend.
 

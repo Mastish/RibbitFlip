@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- **Cheat sheet GIF, board:** all the cards now move at the same time, so one loop takes a few seconds instead of half a minute. The cheat sheet in the overlay redraws itself after the update.
+
 ## [1.1.0] - 2026-11-30
 
 ### Added
